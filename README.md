@@ -15,6 +15,7 @@ na Windows zaznacz „Add python.exe to PATH”) i dowolnego edytora (polecam VS
 PowerShell (Windows):
 
 ```powershell
+git clone https://github.com/anbow1/kurs-programowania.git
 cd kurs-programowania
 python -m venv .venv
 .venv\Scripts\Activate.ps1
@@ -25,6 +26,7 @@ python kurs.py
 bash (Linux, macOS):
 
 ```bash
+git clone https://github.com/anbow1/kurs-programowania.git
 cd kurs-programowania
 python3 -m venv .venv
 source .venv/bin/activate
@@ -132,4 +134,4 @@ python kurs.py sprawdz --wszystkie --rozwiazania   # czy rozwiązania przechodz�
 python -m unittest discover -s testy_kursu -t .    # testy silnika
 ```
 
-CI (`.github/workflows/kurs.yml`) uruchamia to wszystko na Windows i Linuksie.
+CI (`.github/workflows/testy.yml`) uruchamia to wszystko na Windows i Linuksie.

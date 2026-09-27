@@ -142,7 +142,7 @@ jobs:
       - run: uv run --python ${{ matrix.python }} pytest
 ```
 
-Ten kurs ma własne CI: `.github/workflows/kurs.yml` w repozytorium.
+Ten kurs ma własne CI: `.github/workflows/testy.yml` w katalogu głównym repozytorium.
 
 ### Debugowanie i pomiar
 
