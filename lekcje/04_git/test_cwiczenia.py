@@ -4,12 +4,18 @@ import importlib
 import os
 import re
 import shutil
+import sys
 import subprocess
 import tempfile
 import unittest
 from pathlib import Path
 
 cw = importlib.import_module(os.environ.get("KURS_MODUL", "cwiczenia"))
+
+# W przeglądarce (Pyodide, sys.platform == "emscripten") nie da się uruchamiać innych programów.
+# Aplikacja mobilna rozpoznaje ten powód po początku "w przeglądarce" i nie blokuje nim zaliczenia.
+W_PRZEGLADARCE = sys.platform == "emscripten"
+POWOD_PRZEGLADARKI = "w przeglądarce nie da się uruchamiać innych programów — ten test sprawdzisz na komputerze"
 
 
 class TestStatusILog(unittest.TestCase):
@@ -103,6 +109,7 @@ class TestKonflikty(unittest.TestCase):
             cw.rozwiaz_konflikt(self.TEKST, "moja")
 
 
+@unittest.skipIf(W_PRZEGLADARCE, POWOD_PRZEGLADARKI)
 @unittest.skipUnless(shutil.which("git"), "git nie jest zainstalowany — zainstaluj go z git-scm.com")
 class TestPrawdziweRepo(unittest.TestCase):
     def test_cw6_utworz_repo_zwraca_hash_commita(self) -> None:

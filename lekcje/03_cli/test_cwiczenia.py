@@ -10,6 +10,11 @@ from pathlib import Path
 
 cw = importlib.import_module(os.environ.get("KURS_MODUL", "cwiczenia"))
 
+# W przeglądarce (Pyodide, sys.platform == "emscripten") nie da się uruchamiać innych programów.
+# Aplikacja mobilna rozpoznaje ten powód po początku "w przeglądarce" i nie blokuje nim zaliczenia.
+W_PRZEGLADARCE = sys.platform == "emscripten"
+POWOD_PRZEGLADARKI = "w przeglądarce nie da się uruchamiać innych programów — ten test sprawdzisz na komputerze"
+
 
 class TestLicznik(unittest.TestCase):
     def test_cw1_policz_jak_wc(self) -> None:
@@ -74,12 +79,14 @@ class TestEnvISubprocess(unittest.TestCase):
         with self.assertRaises(ValueError):
             cw.parsuj_env("OK=1\nZEPSUTA LINIA\n")
 
+    @unittest.skipIf(W_PRZEGLADARCE, POWOD_PRZEGLADARKI)
     def test_cw5_uruchom_zwraca_stdout(self) -> None:
         """cw5: uruchom zwraca (0, stdout) dla udanego programu"""
         kod, wyjscie = cw.uruchom([sys.executable, "-c", "print('hej')"])
         self.assertEqual(kod, 0)
         self.assertEqual(wyjscie.strip(), "hej")
 
+    @unittest.skipIf(W_PRZEGLADARCE, POWOD_PRZEGLADARKI)
     def test_cw5_uruchom_przekazuje_kod_bledu(self) -> None:
         """cw5: uruchom zwraca kod wyjścia programu"""
         kod, _ = cw.uruchom([sys.executable, "-c", "import sys; sys.exit(3)"])

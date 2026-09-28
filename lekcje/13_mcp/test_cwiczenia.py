@@ -9,6 +9,11 @@ import unittest
 
 cw = importlib.import_module(os.environ.get("KURS_MODUL", "cwiczenia"))
 
+# W przeglądarce (Pyodide, sys.platform == "emscripten") nie da się uruchamiać innych programów.
+# Aplikacja mobilna rozpoznaje ten powód po początku "w przeglądarce" i nie blokuje nim zaliczenia.
+W_PRZEGLADARCE = sys.platform == "emscripten"
+POWOD_PRZEGLADARKI = "w przeglądarce nie da się uruchamiać innych programów — ten test sprawdzisz na komputerze"
+
 
 def zadanie(identyfikator: int, metoda: str, params: dict | None = None) -> dict:
     wiadomosc = {"jsonrpc": "2.0", "id": identyfikator, "method": metoda}
@@ -103,6 +108,7 @@ class TestRozdzielanie(unittest.TestCase):
         self.assertIsNone(cw.obsluz_linie('{"jsonrpc": "2.0", "method": "notifications/initialized"}'))
 
 
+@unittest.skipIf(W_PRZEGLADARCE, POWOD_PRZEGLADARKI)
 class TestPrawdziwyProces(unittest.TestCase):
     def test_cw6_serwer_stdio_od_poczatku_do_konca(self) -> None:
         """cw6: uruchomiony serwer odpowiada na stdin → stdout, polskie znaki działają"""

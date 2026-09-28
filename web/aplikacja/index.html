@@ -1,0 +1,23 @@
+<!doctype html>
+<html lang="pl">
+<head>
+  <meta charset="utf-8">
+  <!-- interactive-widget: klawiatura ekranowa zmniejsza układ, więc pasek klawiszy nad nią zostaje widoczny -->
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, interactive-widget=resizes-content">
+  <meta name="theme-color" content="#0f172a">
+  <meta name="description" content="Interaktywny kurs programowania z ćwiczeniami sprawdzanymi w telefonie.">
+  <title>Kurs programowania</title>
+  <link rel="manifest" href="manifest.webmanifest">
+  <link rel="icon" href="ikony/ikona.svg" type="image/svg+xml">
+  <link rel="apple-touch-icon" href="ikony/ikona-192.png">
+  <link rel="stylesheet" href="styl.css">
+</head>
+<body>
+  <div id="aplikacja" class="aplikacja">
+    <p class="ladowanie">Ładuję kurs…</p>
+  </div>
+  <div id="komunikat" class="komunikat" role="status" aria-live="polite" hidden></div>
+  <script src="vendor/marked.umd.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>

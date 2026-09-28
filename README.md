@@ -37,6 +37,13 @@ python kurs.py
 Co tu się dzieje, wyjaśnia lekcja 02. Jeśli PowerShell nie pozwala uruchomić
 `Activate.ps1`: `Set-ExecutionPolicy -Scope CurrentUser RemoteSigned`.
 
+## Na telefonie
+
+Kurs działa też w telefonie — z edytorem i testami uruchamianymi w samej
+przeglądarce (Python w WebAssembly), także offline. APK na Androida i aplikacja
+webowa są w wydaniu **mobilna-latest** tego repozytorium; szczegóły w
+[web/README.md](web/README.md).
+
 ## Jak się uczyć
 
 ```
@@ -119,6 +126,8 @@ lekcje/NN_nazwa/
     test_cwiczenia.py   # testy (unittest)
     quiz.json           # pytania quizu
 testy_kursu/            # testy samego silnika
+web/                    # wersja mobilna (PWA z Pyodide) — zobacz web/README.md
+android/                # APK na Androida z wersją mobilną
 ```
 
 ### Dla autorów

@@ -10,6 +10,11 @@ from pathlib import Path
 
 cw = importlib.import_module(os.environ.get("KURS_MODUL", "cwiczenia"))
 
+# W przeglądarce (Pyodide, sys.platform == "emscripten") nie da się uruchamiać innych programów.
+# Aplikacja mobilna rozpoznaje ten powód po początku "w przeglądarce" i nie blokuje nim zaliczenia.
+W_PRZEGLADARCE = sys.platform == "emscripten"
+POWOD_PRZEGLADARKI = "w przeglądarce nie da się uruchamiać innych programów — ten test sprawdzisz na komputerze"
+
 
 class TestWektory(unittest.TestCase):
     def test_cw1_tokenizuj(self) -> None:
@@ -60,6 +65,7 @@ class TestHaszowanie(unittest.TestCase):
         with self.assertRaises(ValueError):
             cw.embedding_haszujacy("x", 0)
 
+    @unittest.skipIf(W_PRZEGLADARCE, POWOD_PRZEGLADARKI)
     def test_cw5_stabilny_miedzy_uruchomieniami(self) -> None:
         """cw5: ten sam wynik w innym procesie Pythona (nie używaj hash())"""
         oczekiwany = str(cw.embedding_haszujacy("zażółć gęślą jaźń", 32))  # najpierw w tym procesie

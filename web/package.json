@@ -1,0 +1,12 @@
+{
+  "name": "kurs-programowania-web",
+  "private": true,
+  "description": "Testy aplikacji mobilnej kursu (Pyodide pod Node i Playwright w emulowanym telefonie).",
+  "scripts": {
+    "test:pyodide": "node test_pyodide.mjs",
+    "test:e2e": "node test_e2e.mjs"
+  },
+  "devDependencies": {
+    "playwright-core": "1.56.1"
+  }
+}

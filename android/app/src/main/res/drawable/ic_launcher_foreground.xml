@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Ten sam znak co web/aplikacja/ikony/ikona.svg (">" i kursor), przeskalowany do bezpiecznej strefy 66 dp. -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="108dp" android:height="108dp" android:viewportWidth="108" android:viewportHeight="108">
+    <path android:strokeColor="#38BDF8" android:strokeWidth="7.5" android:fillColor="#00000000"
+        android:strokeLineCap="round" android:strokeLineJoin="round"
+        android:pathData="M34.96,39.38 L58.76,54 L34.96,68.62" />
+    <path android:fillColor="#FACC15" android:pathData="M60.46,64.54h16.32v6.12h-16.32z" />
+</vector>

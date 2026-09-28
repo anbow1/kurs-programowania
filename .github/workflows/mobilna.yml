@@ -1,0 +1,111 @@
+# Wersja mobilna: buduje aplikację (PWA z Pyodide), sprawdza cały kurs w Pyodide
+# i w emulowanym telefonie, składa APK na Androida. Na main publikuje wydanie
+# "mobilna-latest" z plikiem kurs-programowania.apk i spakowaną aplikacją webową.
+#
+# Stały podpis APK (aktualizacje instalują się jedna na drugiej): sekrety
+# ANDROID_KEYSTORE_BASE64, ANDROID_KEYSTORE_PASSWORD, ANDROID_KEY_ALIAS, ANDROID_KEY_PASSWORD.
+
+name: mobilna
+
+on:
+  push:
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: mobilna-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  zbuduj:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+
+      - name: Pamięć archiwum Pyodide
+        uses: actions/cache@v4
+        with:
+          path: web/.pamiec
+          key: pyodide-${{ hashFiles('web/zbuduj.py') }}
+
+      - name: Aplikacja webowa
+        run: python web/zbuduj.py
+
+      - name: Cały kurs w Pyodide
+        run: node web/test_pyodide.mjs
+
+      - name: Test w emulowanym telefonie
+        working-directory: web
+        run: |
+          npm ci
+          CHROME_PATH="$(command -v google-chrome)" node test_e2e.mjs zrzuty
+
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: zrzuty-ekranu
+          path: web/zrzuty/
+          if-no-files-found: ignore
+
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: 17
+
+      - uses: gradle/actions/setup-gradle@v4
+        with:
+          gradle-version: '8.14.3'
+
+      - name: Klucz do podpisu
+        env:
+          KLUCZ_B64: ${{ secrets.ANDROID_KEYSTORE_BASE64 }}
+        run: |
+          if [ -n "$KLUCZ_B64" ]; then
+            echo "$KLUCZ_B64" | base64 -d > "$RUNNER_TEMP/release.jks"
+            echo "ANDROID_KEYSTORE_FILE=$RUNNER_TEMP/release.jks" >> "$GITHUB_ENV"
+          else
+            echo "Brak sekretów: APK podpisany kluczem debug tego przebiegu."
+          fi
+
+      - name: APK
+        env:
+          ANDROID_KEYSTORE_PASSWORD: ${{ secrets.ANDROID_KEYSTORE_PASSWORD }}
+          ANDROID_KEY_ALIAS: ${{ secrets.ANDROID_KEY_ALIAS }}
+          ANDROID_KEY_PASSWORD: ${{ secrets.ANDROID_KEY_PASSWORD }}
+          APP_VERSION_CODE: ${{ github.run_number }}
+          APP_VERSION_NAME: 1.0.${{ github.run_number }}
+        run: bash android/zbuduj-apk.sh
+
+      - name: Spakuj aplikację webową
+        run: cd web/dist && zip -qr ../../kurs-web.zip .
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: kurs-mobilny
+          path: |
+            android/out/kurs-programowania.apk
+            kurs-web.zip
+          if-no-files-found: error
+
+      - name: Wydanie mobilna-latest
+        if: github.ref == 'refs/heads/main'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh release delete mobilna-latest --yes --cleanup-tag || true
+          gh release create mobilna-latest android/out/kurs-programowania.apk kurs-web.zip \
+            --title "Kurs programowania — wersja mobilna" \
+            --notes "Z ${GITHUB_SHA::7}, przebieg ${GITHUB_RUN_NUMBER}. APK: Android 8+ z aktualnym Chrome/WebView (zezwól na instalację z tego źródła). kurs-web.zip: aplikacja webowa do wgrania na dowolny serwer HTTPS." \
+            --target "$GITHUB_SHA"
