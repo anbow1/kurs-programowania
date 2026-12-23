@@ -23,7 +23,7 @@ KATALOG_WEB = Path(__file__).resolve().parent
 KATALOG_KURSU = KATALOG_WEB.parent
 sys.path.insert(0, str(KATALOG_KURSU))
 
-from silnik.lekcje import Lekcja, sekcja_readme, wszystkie_lekcje  # noqa: E402  # po ustawieniu sys.path
+from silnik.lekcje import Lekcja, program, sekcja_readme, wszystkie_lekcje  # noqa: E402  # po ustawieniu sys.path
 
 DIST = KATALOG_WEB / "dist"
 PAMIEC = KATALOG_WEB / ".pamiec"
@@ -53,7 +53,7 @@ def main(argumenty: list[str] | None = None) -> int:
     lekcje = wszystkie_lekcje()
     pliki_pakietow = przygotuj_pyodide(opcje.pyodide, DIST / "pyodide")
     (DIST / "kurs.zip").write_bytes(spakuj_kurs())
-    dane = {"lekcje": [opis_lekcji(lekcja) for lekcja in lekcje], "pakiety": pliki_pakietow}
+    dane = {**program(), "lekcje": [opis_lekcji(lekcja) for lekcja in lekcje]}
     (DIST / "kurs.json").write_text(json.dumps(dane, ensure_ascii=False), encoding="utf-8")
     wersja = wpisz_liste_do_service_workera(pliki_pakietow)
     rozmiar_mb = sum(plik.stat().st_size for plik in DIST.rglob("*") if plik.is_file()) / 1e6
@@ -64,27 +64,60 @@ def main(argumenty: list[str] | None = None) -> int:
 def opis_lekcji(lekcja: Lekcja) -> dict[str, object]:
     readme = lekcja.readme.read_text(encoding="utf-8")
     teoria = re.split(r"^## Podpowiedzi\s*$", readme, flags=re.MULTILINE)[0].rstrip()
-    # Ta sekcja opisuje pracę w terminalu komputera; w aplikacji zastępują ją zakładki i przycisk Sprawdź.
-    teoria = re.sub(r"^## Jak pracować z kursem\s*$.*?(?=^## )", "", teoria, flags=re.MULTILINE | re.DOTALL)
+    # Listę ćwiczeń aplikacja pokazuje krok po kroku w zakładce Ćwiczenia, więc w teorii byłaby powtórką.
+    teoria = re.split(r"^## Ćwiczenia\s*$", teoria, flags=re.MULTILINE)[0].rstrip()
+    teoria = re.sub(r"^## Teoria\n+", "", teoria, flags=re.MULTILINE)  # to samo mówi zakładka
     zrodla = lekcja.rozwiazania.read_text(encoding="utf-8") + (lekcja.katalog / "test_cwiczenia.py").read_text(
         encoding="utf-8"
     )
     return {
         "kod": lekcja.kod,
         "numer": lekcja.numer,
+        "slug": lekcja.slug,
         "tytul": lekcja.tytul,
         "teoria": teoria,
-        "podpowiedzi": sekcja_readme(lekcja, "Podpowiedzi") or "",
-        "cwiczenia": lekcja.cwiczenia.read_text(encoding="utf-8"),
-        "rozwiazania": lekcja.rozwiazania.read_text(encoding="utf-8"),
+        "cwiczenia": podziel_cwiczenia(lekcja),
         "quiz": json.loads(lekcja.quiz.read_text(encoding="utf-8")),
         "pakiety": [pakiet for pakiet in PAKIETY if re.search(rf"^\s*(import|from) {pakiet}\b", zrodla, re.MULTILINE)],
     }
 
 
+def podziel_cwiczenia(lekcja: Lekcja) -> dict[str, object]:
+    """Dzieli cwiczenia.py na kroki, żeby uczeń widział jedno zadanie naraz, a nie plik na 150 linii."""
+    wstep, bloki, zakonczenie = _podziel_plik(lekcja.cwiczenia.read_text(encoding="utf-8"))
+    _, rozwiazania, _ = _podziel_plik(lekcja.rozwiazania.read_text(encoding="utf-8"))
+    opisy = dict(re.findall(r"^(\d)\. (.+?)(?=^\d\. |\n\n|\Z)", (sekcja_readme(lekcja, "Ćwiczenia") or "") + "\n\n", re.MULTILINE | re.DOTALL))
+    podpowiedzi: dict[str, str] = {}
+    for naglowek, tresc in re.findall(r"^- \*\*(cw[^*]+)\*\*: (.+?)(?=^- \*\*cw|\Z)", sekcja_readme(lekcja, "Podpowiedzi") or "", re.MULTILINE | re.DOTALL):
+        for numer in re.findall(r"\d", naglowek):  # "cw2/cw3" to wspólna podpowiedź
+            podpowiedzi[numer] = tresc.strip()
+    kroki = []
+    for numer, kod in bloki.items():
+        gwiazdki, _, opis = opisy[numer].strip().partition(" ")
+        kroki.append({
+            "numer": int(numer),
+            "trudnosc": len(gwiazdki),
+            "opis": opis,
+            "podpowiedz": podpowiedzi[numer],
+            "kod": kod,
+            "rozwiazanie": re.sub(r"^[ \t]*# ROZWIĄZANIE-(START|KONIEC).*\n?", "", rozwiazania[numer], flags=re.MULTILINE),
+        })
+    return {"wstep": wstep, "kroki": kroki, "zakonczenie": zakonczenie}
+
+
+def _podziel_plik(tekst: str) -> tuple[str, dict[str, str], str]:
+    """(kod przed ćwiczeniami, {numer: kod ćwiczenia}, kod po znaczniku „# Koniec ćwiczeń”)."""
+    glowna, _, zakonczenie = tekst.partition("# Koniec ćwiczeń\n")
+    wstep, *reszta = re.split(r"^# Ćwiczenie (\d+)\n", glowna, flags=re.MULTILINE)
+    # Komentarz-przegródka przed pierwszym ćwiczeniem nie niesie treści dla ucznia.
+    bloki = {numer: kod.strip("\n") for numer, kod in zip(reszta[::2], reszta[1::2], strict=True)}
+    return wstep.strip("\n"), bloki, zakonczenie.strip("\n")
+
+
 def spakuj_kurs() -> bytes:
     """silnik/, lekcje/ i most.py — to, co Python w przeglądarce rozpakuje do /kurs."""
-    pliki = [("most.py", KATALOG_WEB / "most.py")]
+    # rysuj.py leży przy lekcji 05, ale w aplikacji ma działać w każdej lekcji i w Piaskownicy.
+    pliki = [("most.py", KATALOG_WEB / "most.py"), ("rysuj.py", KATALOG_KURSU / "lekcje" / "05_rysunki_i_symulacje" / "rysuj.py")]
     for katalog in ("silnik", "lekcje"):
         for sciezka in sorted((KATALOG_KURSU / katalog).rglob("*")):
             if sciezka.is_file() and "__pycache__" not in sciezka.parts:

@@ -1,6 +1,6 @@
-// Uruchamia cały kurs w Pyodide (tym samym, który trafia do telefonu), ale pod Node:
+// Cały kurs w Pyodide (tym samym, którego używa przeglądarka), ale pod Node:
 //   python web/zbuduj.py && node web/test_pyodide.mjs
-// Sprawdza, że rozwiązania wzorcowe przechodzą, a nieruszone ćwiczenia są tylko "do zrobienia".
+// Rozwiązania muszą przechodzić, nieruszone ćwiczenia być tylko „do zrobienia”, a przykłady z teorii działać.
 import { readFileSync } from "node:fs";
 import { createRequire } from "node:module";
 import { dirname, join } from "node:path";
@@ -8,40 +8,43 @@ import { fileURLToPath } from "node:url";
 
 const DIST = join(dirname(fileURLToPath(import.meta.url)), "dist");
 const { loadPyodide } = createRequire(import.meta.url)(join(DIST, "pyodide", "pyodide.js"));
-const POWOD_PRZEGLADARKI = "w przeglądarce";
+const TYLKO_KOMPUTER = "w przeglądarce";
 
 const python = await loadPyodide({ indexURL: join(DIST, "pyodide") + "/" });
 python.unpackArchive(new Uint8Array(readFileSync(join(DIST, "kurs.zip"))), "zip", { extractDir: "/kurs" });
 python.runPython('import os, sys; sys.path.insert(0, "/kurs"); os.chdir("/kurs"); import most');
-const dane = JSON.parse(readFileSync(join(DIST, "kurs.json"), "utf-8"));
+const { lekcje } = JSON.parse(readFileSync(join(DIST, "kurs.json"), "utf-8"));
 const most = python.globals.get("most");
-
 let bledy = 0;
-for (const lekcja of dane.lekcje) {
+const zle = (opis) => { console.log(`   ✘ ${opis}`); bledy += 1; };
+
+for (const lekcja of lekcje) {
   if (lekcja.pakiety.length) await python.loadPackage(lekcja.pakiety);
-  const rozwiazania = JSON.parse(most.sprawdz(lekcja.kod, lekcja.rozwiazania));
-  const szkielet = JSON.parse(most.sprawdz(lekcja.kod, lekcja.cwiczenia));
-  const tylkoKomputer = rozwiazania.filter((t) => t.status === "pominiety" && t.komunikat.startsWith(POWOD_PRZEGLADARKI));
-  const zleRozwiazania = rozwiazania.filter((t) => t.status !== "ok" && !tylkoKomputer.includes(t));
-  const zleSzkielety = szkielet.filter((t) => t.status !== "do_zrobienia" && t.status !== "pominiety");
-  const ok = rozwiazania.length - zleRozwiazania.length - tylkoKomputer.length;
-  console.log(`${lekcja.kod} ${ok}/${rozwiazania.length} ok, ${tylkoKomputer.length} tylko na komputerze  ${lekcja.tytul}`);
-  for (const t of [...zleRozwiazania, ...zleSzkielety]) {
-    console.log(`   ✘ ${t.nazwa} [${t.status}] ${t.komunikat.split("\n").slice(0, 3).join(" | ")}`);
-    bledy += 1;
+  const { wstep, kroki, zakonczenie } = lekcja.cwiczenia;
+  const szkielety = kroki.map((krok) => krok.kod);
+  const testuj = (bloki, numer = 1) => {
+    const wynik = JSON.parse(most.sprawdz(lekcja.kod, JSON.stringify({ wstep, zakonczenie, numer, bloki, szkielety })));
+    if (!wynik.testy) throw new Error(JSON.stringify(wynik));
+    return wynik.testy;
+  };
+  const rozwiazane = testuj(kroki.map((krok) => krok.rozwiazanie));
+  const naKomputerze = rozwiazane.filter((t) => t.status === "pominiety" && t.komunikat.startsWith(TYLKO_KOMPUTER));
+  for (const t of rozwiazane) if (t.status !== "ok" && !naKomputerze.includes(t)) zle(`${t.nazwa} [${t.status}] ${t.komunikat.split("\n").slice(0, 3).join(" | ")}`);
+  for (const t of testuj(szkielety)) if (!["do_zrobienia", "pominiety"].includes(t.status)) zle(`szkielet: ${t.nazwa} [${t.status}]`);
+  for (const krok of kroki) if (!rozwiazane.some((t) => t.cwiczenie === krok.numer)) zle(`ćwiczenie ${krok.numer} nie ma testu`);
+
+  const poprzednie = [];
+  let przyklady = 0;
+  for (const [, jezyk, celowyBlad, kod] of lekcja.teoria.matchAll(/^```(python|sql) uruchom( blad)?\n(.*?)^```/gms)) {
+    const elementy = JSON.parse(jezyk === "sql" ? most.uruchom_sql(kod) : most.uruchom(lekcja.kod, JSON.stringify(poprzednie), kod));
+    const blad = elementy.find((element) => element.typ === "blad");
+    if (Boolean(blad) !== Boolean(celowyBlad)) zle(`przykład: ${JSON.stringify(blad)}\n${kod}`);
+    if (jezyk === "python") poprzednie.push(kod);
+    przyklady += 1;
   }
+  console.log(`${lekcja.kod} ${rozwiazane.length - naKomputerze.length} testów, ${naKomputerze.length} tylko na komputerze, ${przyklady} przykładów  ${lekcja.tytul}`);
 }
 
-const uruchomienie = JSON.parse(most.uruchom("01", 'print("zażółć")\nimport sys\nsys.exit(3)\n'));
-if (uruchomienie.wyjscie !== "zażółć\n" || uruchomienie.kod_wyjscia !== 3) {
-  console.log("✘ uruchom:", uruchomienie);
-  bledy += 1;
-}
-const wyjatek = JSON.parse(most.uruchom("01", "x = 1\n1 / 0\n"));
-if (!wyjatek.wyjscie.endsWith("ZeroDivisionError: division by zero\n") || wyjatek.wyjscie.includes("most.py")) {
-  console.log("✘ uruchom z wyjątkiem:", wyjatek);
-  bledy += 1;
-}
 most.destroy();
 console.log(bledy === 0 ? "\nWszystko działa w Pyodide." : `\nBłędów: ${bledy}`);
 process.exit(bledy === 0 ? 0 : 1);

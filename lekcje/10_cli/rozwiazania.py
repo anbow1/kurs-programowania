@@ -115,5 +115,6 @@ def uruchom(komenda: list[str]) -> tuple[int, str]:
     # ROZWIĄZANIE-KONIEC
 
 
+# Koniec ćwiczeń
 if __name__ == "__main__":
     sys.exit(main(sys.argv[1:], sys.stdin, sys.stdout, sys.stderr))

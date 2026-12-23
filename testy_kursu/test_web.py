@@ -10,7 +10,7 @@ sys.path.insert(0, str(Path(__file__).resolve().parent.parent / "web"))
 
 import zbuduj  # noqa: E402  # po ustawieniu sys.path
 
-from silnik.lekcje import znajdz_lekcje  # noqa: E402
+from silnik.lekcje import wszystkie_lekcje, znajdz_lekcje  # noqa: E402
 
 
 class TestOpisuLekcji(unittest.TestCase):
@@ -22,15 +22,23 @@ class TestOpisuLekcji(unittest.TestCase):
     def test_teoria_bez_podpowiedzi_i_bez_instrukcji_terminala(self) -> None:
         opis = zbuduj.opis_lekcji(znajdz_lekcje("01"))
         self.assertNotIn("## Podpowiedzi", opis["teoria"])
-        self.assertNotIn("Jak pracować z kursem", opis["teoria"])
+        self.assertNotIn("## Ćwiczenia", opis["teoria"])
         self.assertIn("## Teoria", opis["teoria"])
-        self.assertIn("cw1", opis["podpowiedzi"])
 
     def test_quiz_i_pliki_cwiczen(self) -> None:
         opis = zbuduj.opis_lekcji(znajdz_lekcje("21"))
         self.assertEqual(len(opis["quiz"]), 4)
-        self.assertIn("raise NotImplementedError", opis["cwiczenia"])
-        self.assertNotIn("raise NotImplementedError(\"Do zrobienia\")", opis["rozwiazania"])
+        self.assertIn("def main()", opis["cwiczenia"]["zakonczenie"])
+
+    def test_kroki_cwiczen_sa_kompletne(self) -> None:
+        for lekcja in wszystkie_lekcje():
+            for krok in zbuduj.podziel_cwiczenia(lekcja)["kroki"]:
+                gdzie = f"{lekcja.kod} ćw. {krok['numer']}"
+                self.assertIn(krok["trudnosc"], (1, 2, 3), gdzie)
+                self.assertTrue(krok["opis"] and krok["podpowiedz"], gdzie)
+                self.assertIn("raise NotImplementedError", krok["kod"], gdzie)
+                self.assertNotIn('NotImplementedError("Do zrobienia")', krok["rozwiazanie"], gdzie)
+                self.assertNotIn("ROZWIĄZANIE", krok["rozwiazanie"], gdzie)
 
 
 class TestArchiwumKursu(unittest.TestCase):

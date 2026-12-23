@@ -9,8 +9,11 @@ import contextlib
 import io
 import json
 import os
+import re
 import reprlib
+import shutil
 import sys
+import tempfile
 import traceback
 import types
 from collections.abc import Iterator
@@ -42,17 +45,42 @@ class _Bufor(io.BytesIO):
         return super().write(dane)
 
 
-def sprawdz(kod_lekcji: str, tresc: str) -> str:
-    """Zapisuje kod ucznia jako cwiczenia.py i uruchamia testy lekcji."""
+def sprawdz(kod_lekcji: str, dane: str) -> str:
+    """Składa cwiczenia.py z osobno edytowanych ćwiczeń i uruchamia testy lekcji.
+
+    dane (JSON): {"wstep": str, "bloki": [kod ucznia], "szkielety": [kod startowy],
+    "zakonczenie": str, "numer": numer sprawdzanego ćwiczenia (od 1)}.
+    Zwraca {"testy": [...]} albo {"skladnia": {...}}, gdy sprawdzany kod ma błąd składni.
+    """
+    opis = json.loads(dane)
+    czesci = [opis["wstep"]]
+    for numer, (blok, szkielet) in enumerate(zip(opis["bloki"], opis["szkielety"], strict=True), start=1):
+        try:
+            czesci.append(_same_definicje(blok))
+        except SyntaxError as blad:
+            if numer == opis["numer"]:
+                return json.dumps({"skladnia": _opis_bledu(blad)}, ensure_ascii=False)
+            czesci.append(szkielet)  # błąd w innym ćwiczeniu nie może zepsuć sprawdzania tego
+    czesci.append(opis["zakonczenie"])
+
     lekcja = znajdz_lekcje(kod_lekcji)
-    lekcja.cwiczenia.write_text(tresc, encoding="utf-8")
-    try:
-        compile(tresc, "cwiczenia.py", "exec")
-    except SyntaxError as blad:
-        # Jeden czytelny błąd składni zamiast "nie udało się zaimportować modułu testów".
-        return json.dumps({"skladnia": _opis_bledu(blad)}, ensure_ascii=False)
-    wynik = sprawdz_lekcje(lekcja)
-    return json.dumps({"testy": [asdict(test) for test in wynik.testy]}, ensure_ascii=False)
+    lekcja.cwiczenia.write_text("\n".join(czesci), encoding="utf-8")
+    poczatki = [sum(czesc.count("\n") + 1 for czesc in czesci[: i + 1]) for i in range(len(czesci))]
+    testy = []
+    for test in sprawdz_lekcje(lekcja).testy:
+        wpis = asdict(test)
+        numer = re.match(r"test_cw(\d+)", test.nazwa)
+        wpis["cwiczenie"] = int(numer.group(1)) if numer else None
+        wpis["linia"] = None
+        miejsce = re.search(r"\n?cwiczenia\.py:(\d+)  →  .*$", test.komunikat)
+        if miejsce:
+            wpis["komunikat"] = test.komunikat[: miejsce.start()]
+            wiersz = int(miejsce.group(1))
+            blok = max((i for i, poczatek in enumerate(poczatki) if poczatek < wiersz), default=-1) + 1
+            if blok == wpis["cwiczenie"]:
+                wpis["linia"] = wiersz - poczatki[blok - 1]
+        testy.append(wpis)
+    return json.dumps({"testy": testy}, ensure_ascii=False)
 
 
 def uruchom(kod_lekcji: str, poprzednie: str, kod: str) -> str:
@@ -175,7 +203,7 @@ def uruchom_sql(zapytania: str) -> str:
 @contextlib.contextmanager
 def _otoczenie(kod_lekcji: str) -> Iterator[tuple[dict, _Bufor]]:
     """Świeża przestrzeń nazw, przechwycone wyjście i katalog lekcji (są w nim pliki z danymi)."""
-    katalog = znajdz_lekcje(kod_lekcji).katalog if kod_lekcji else Path.cwd()
+    katalog = _katalog_roboczy(kod_lekcji)
     poprzedni_katalog = os.getcwd()
     poprzednie = sys.argv, sys.stdin, sys.stdout, sys.stderr
     bufor = _Bufor()
@@ -193,6 +221,17 @@ def _otoczenie(kod_lekcji: str) -> Iterator[tuple[dict, _Bufor]]:
         sys.argv, sys.stdin, sys.stdout, sys.stderr = poprzednie
 
 
+def _katalog_roboczy(kod_lekcji: str) -> Path:
+    """Kopia plików lekcji: program ucznia może czytać i zapisywać pliki, nie psując kursu."""
+    cel = Path(tempfile.gettempdir()) / f"kurs-robocze-{kod_lekcji or 'piaskownica'}"
+    if not cel.exists():
+        if kod_lekcji:
+            shutil.copytree(znajdz_lekcje(kod_lekcji).katalog, cel, ignore=shutil.ignore_patterns("__pycache__", "*.py"))
+        else:
+            cel.mkdir()
+    return cel
+
+
 def _po_cichu(fragmenty: list[str], przestrzen: dict, bufor: _Bufor) -> None:
     for fragment in fragmenty:
         with contextlib.suppress(Exception):  # wcześniejszy przykład mógł celowo kończyć się błędem
@@ -200,6 +239,21 @@ def _po_cichu(fragmenty: list[str], przestrzen: dict, bufor: _Bufor) -> None:
     bufor.seek(0)
     bufor.truncate()
     _wyczysc_rysunek()
+
+
+def _same_definicje(blok: str) -> str:
+    """Zostawia definicje, importy i stałe, a resztę zamienia na puste linie.
+
+    Uczeń może pod funkcją dopisać próbne wywołanie i rysunek. Podczas
+    sprawdzania nie chcemy ich wykonywać, a numery linii muszą się zgadzać.
+    """
+    linie = blok.split("\n")
+    zostaja = (ast.FunctionDef, ast.AsyncFunctionDef, ast.ClassDef, ast.Import, ast.ImportFrom, ast.Assign, ast.AnnAssign)
+    for instrukcja in ast.parse(blok, PLIK).body:
+        if not isinstance(instrukcja, zostaja):
+            for numer in range(instrukcja.lineno - 1, instrukcja.end_lineno or instrukcja.lineno):
+                linie[numer] = ""
+    return "\n".join(linie)
 
 
 def _wykonaj(instrukcja: ast.stmt, przestrzen: dict):

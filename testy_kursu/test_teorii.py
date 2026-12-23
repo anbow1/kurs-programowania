@@ -11,6 +11,7 @@ KATALOG = Path(__file__).resolve().parent.parent
 sys.path[:0] = [str(KATALOG / "web"), str(KATALOG / "lekcje" / "05_rysunki_i_symulacje")]
 
 import most  # noqa: E402  # po ustawieniu sys.path
+import zbuduj  # noqa: E402
 
 from silnik.lekcje import wszystkie_lekcje  # noqa: E402
 
@@ -83,14 +84,40 @@ class TestMostu(unittest.TestCase):
         self.assertIn("„b”", blad["wyjasnienie"])
 
     def test_blad_skladni_w_cwiczeniu_jest_jednym_komunikatem(self) -> None:
-        katalog = wszystkie_lekcje()[0].cwiczenia
-        oryginal = katalog.read_text(encoding="utf-8")
-        try:
-            wynik = json.loads(most.sprawdz("01", "def f(x)\n    return x\n"))
-        finally:
-            katalog.write_text(oryginal, encoding="utf-8")
+        wynik = self.sprawdz(1, "def pole_kola(r)\n    return r\n")
         self.assertEqual(wynik["skladnia"]["linia"], 1)
         self.assertIn("dwukropka", wynik["skladnia"]["wyjasnienie"])
+
+    def test_sprawdzanie_jednego_cwiczenia_mimo_bledow_w_innych(self) -> None:
+        # Ćwiczenie 2 ma błąd składni, a w 1 uczeń zostawił próbne wywołania — żadne nie może przeszkodzić.
+        kod = "def pole_kola(r):\n    x = math.pi\n    return x * r\n\nprint(pole_kola(1))\nprzeciwprostokatna(1, 2)\n"
+        testy = self.sprawdz(1, kod, inny="def zepsute(:\n")["testy"]
+        pierwszy = next(test for test in testy if test["nazwa"] == "test_cw1_pole_kola")
+        self.assertEqual((pierwszy["status"], pierwszy["cwiczenie"]), ("blad", 1))
+        self.assertIn("Powinno być: 12.56", pierwszy["wyjasnienie"])
+        self.assertEqual({test["status"] for test in testy if test["cwiczenie"] != 1}, {"do_zrobienia"})
+
+    def test_blad_w_trakcie_wskazuje_linie_w_kodzie_cwiczenia(self) -> None:
+        testy = self.sprawdz(3, "def ostatnia_cyfra(n):\n    # komentarz\n    return n % zero\n")["testy"]
+        trzeci = next(test for test in testy if test["cwiczenie"] == 3)
+        self.assertEqual(trzeci["linia"], 3)
+        self.assertNotIn("cwiczenia.py", trzeci["komunikat"])
+
+    def sprawdz(self, numer: int, kod: str, inny: str = "") -> dict:
+        """Jak aplikacja: podmienia ćwiczenie `numer`, a opcjonalnie psuje następne."""
+        lekcja = wszystkie_lekcje()[0]
+        opis = zbuduj.podziel_cwiczenia(lekcja)
+        szkielety = [krok["kod"] for krok in opis["kroki"]]
+        bloki_ucznia = list(szkielety)
+        bloki_ucznia[numer - 1] = kod
+        if inny:
+            bloki_ucznia[numer] = inny
+        oryginal = lekcja.cwiczenia.read_text(encoding="utf-8")
+        try:
+            return json.loads(most.sprawdz(lekcja.kod, json.dumps(
+                {"wstep": opis["wstep"], "bloki": bloki_ucznia, "szkielety": szkielety, "zakonczenie": opis["zakonczenie"], "numer": numer})))
+        finally:
+            lekcja.cwiczenia.write_text(oryginal, encoding="utf-8")
 
 
 if __name__ == "__main__":

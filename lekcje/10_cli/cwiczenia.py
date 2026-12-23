@@ -73,5 +73,6 @@ def uruchom(komenda: list[str]) -> tuple[int, str]:
     raise NotImplementedError("Do zrobienia")
 
 
+# Koniec ćwiczeń
 if __name__ == "__main__":
     sys.exit(main(sys.argv[1:], sys.stdin, sys.stdout, sys.stderr))

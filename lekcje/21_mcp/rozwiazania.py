@@ -196,6 +196,7 @@ def obsluz_linie(linia: str) -> str | None:
     # ROZWIĄZANIE-KONIEC
 
 
+# Koniec ćwiczeń
 def main() -> None:
     """Pętla serwera: linia ze stdin → odpowiedź na stdout. Logi tylko na stderr!"""
     # Klienci MCP mówią UTF-8 i dzielą wiadomości znakiem "\n" — także na Windows.

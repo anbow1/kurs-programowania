@@ -1,5 +1,4 @@
-// Test aplikacji w emulowanym telefonie (Pixel 7): od listy lekcji, przez sprawdzanie
-// kodu Pythonem w przeglądarce, po quiz, zapis postępu i działanie offline.
+// Aplikacja w prawdziwej przeglądarce: komputer (nauka lekcji od początku do końca) i telefon (układ, offline).
 //
 //   python web/zbuduj.py
 //   cd web && npm ci && CHROME_PATH=/sciezka/do/chrome node test_e2e.mjs [katalog-na-zrzuty]
@@ -9,13 +8,12 @@ import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
 import { chromium, devices } from "playwright-core";
 
-const KATALOG = dirname(fileURLToPath(import.meta.url));
-const DIST = join(KATALOG, "dist");
+const DIST = join(dirname(fileURLToPath(import.meta.url)), "dist");
 const ZRZUTY = process.argv[2] || null;
 const PORT = 8765;
 const ADRES = `http://127.0.0.1:${PORT}/`;
 const kurs = JSON.parse(readFileSync(join(DIST, "kurs.json"), "utf-8"));
-const lekcja = (kod) => kurs.lekcje.find((kandydat) => kandydat.kod === kod);
+const lekcja = (slug) => kurs.lekcje.find((kandydat) => kandydat.slug === slug);
 
 function sprawdz(warunek, opis) {
   if (!warunek) throw new Error(`✘ ${opis}`);
@@ -28,118 +26,162 @@ async function zrzut(strona, nazwa) {
   await strona.screenshot({ path: join(ZRZUTY, `${nazwa}.png`) });
 }
 
-async function wpiszKod(strona, kod) {
-  await strona.locator("textarea.edytor").fill(kod);
+const edytor = (strona) => strona.locator(".edytor-ramka .cm-content");
+const przycisk = (strona, nazwa) => strona.getByRole("button", { name: nazwa, exact: true });
+const otworz = async (strona, hash) => { await strona.goto(`${ADRES}?limit_ms=4000${hash}`); await strona.locator("main > *").first().waitFor(); };
+const bezPrzewijania = (strona) => strona.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth);
+
+async function nowaStrona(przegladarka, opcje) {
+  const kontekst = await przegladarka.newContext({ locale: "pl-PL", ...opcje });
+  const strona = await kontekst.newPage();
+  strona.setDefaultTimeout(60000);
+  const bledy = [];
+  strona.on("pageerror", (blad) => bledy.push(blad.message));
+  return { kontekst, strona, bledy };
+}
+
+async function komputer(przegladarka) {
+  const { strona, bledy } = await nowaStrona(przegladarka, { viewport: { width: 1280, height: 860 } });
+  await otworz(strona, "");
+  sprawdz(await strona.locator(".mapa a").count() === kurs.lekcje.length, `mapa ma ${kurs.lekcje.length} lekcji`);
+  await zrzut(strona, "1-start");
+
+  // Teoria: przykład, zależny przykład, krok po kroku, pytanie.
+  await otworz(strona, "#/lekcja/02/teoria");
+  await strona.locator(".notatnik").first().getByRole("button", { name: "Uruchom" }).click();
+  await strona.locator(".notatnik .wynik").first().waitFor();
+  sprawdz(await strona.locator(".notatnik").first().locator(".wynik").count() >= 5, "przykład z teorii pokazuje wartości wyrażeń");
+  await strona.locator(".notatnik").nth(2).getByRole("button", { name: "Krok po kroku" }).click();
+  await strona.locator(".kroki").getByRole("button", { name: "Dalej →" }).click();
+  sprawdz((await strona.locator(".kroki .gdzie").innerText()).startsWith("Krok 2 z") && await strona.locator(".cm-linia-kroku").count() === 1, "krok po kroku pokazuje linię i zmienne");
+  await zrzut(strona, "2-teoria");
+  const pytanie = strona.locator(".pytanie").first();
+  while (await pytanie.locator(".dobra").count() === 0) await pytanie.locator(".odpowiedzi button:enabled").first().click();
+  sprawdz((await strona.locator(".punkty").innerText()).startsWith("5 pkt"), "dobra odpowiedź w teorii daje 5 punktów");
+
+  // Ćwiczenia: szkielet, błąd składni, zły wynik, wypróbuj, rozwiązanie, pętla bez końca.
+  const pierwsza = lekcja("pierwsze_kroki");
+  await otworz(strona, `#/lekcja/${pierwsza.kod}/cwiczenia`);
+  await przycisk(strona, "Sprawdź").click();
+  await strona.getByText("Tu czeka miejsce na Twój kod").waitFor();
+  sprawdz(true, "nieruszone ćwiczenie prosi o kod");
+  await edytor(strona).fill("def pole_kola(r)\n    return r");
+  await przycisk(strona, "Sprawdź").click();
+  await strona.locator(".blad-karta").getByText(/dwukropka/).waitFor();
+  sprawdz(await strona.locator(".cm-linia-bledu").count() === 1, "błąd składni: wyjaśnienie po polsku i zaznaczona linia");
+  await edytor(strona).fill("def pole_kola(r):\n    return math.pi * r");
+  await przycisk(strona, "Sprawdź").click();
+  await strona.locator(".werdykt.nie").getByText(/Wyszło: .* Powinno być:/).waitFor();
+  sprawdz(true, "zły wynik: widać, co wyszło, a co powinno");
+  await zrzut(strona, "3-blad");
+  await strona.locator("#proba").fill("pole_kola(1)");
+  await przycisk(strona, "Uruchom").click();
+  await strona.locator(".wyniki .wynik").getByText("3.14159").waitFor();
+  sprawdz(true, "pole „wypróbuj” pokazuje wartość funkcji");
+  for (const krok of pierwsza.cwiczenia.kroki) {
+    await edytor(strona).fill(krok.rozwiazanie);
+    await przycisk(strona, "Sprawdź").click();
+    await strona.locator(".werdykt.ok").waitFor();
+    if (krok === pierwsza.cwiczenia.kroki.at(-1)) break;
+    await strona.getByRole("link", { name: "Następne ćwiczenie" }).click();
+    await strona.locator(`.numerki a[aria-current]`, { hasText: String(krok.numer + 1) }).waitFor();
+  }
+  await strona.getByText("Cała lekcja zaliczona!").waitFor();
+  sprawdz(true, `lekcja 01 zaliczona ćwiczenie po ćwiczeniu (${pierwsza.cwiczenia.kroki.length})`);
+  await zrzut(strona, "4-zaliczona");
+  await edytor(strona).fill("while True:\n    pass");
+  await przycisk(strona, "Uruchom").click();
+  await strona.getByText(/Przerwano po 4 s/).waitFor();
+  await strona.locator(".stan-pythona.gotowy").waitFor();
+  sprawdz(true, "nieskończona pętla jest przerywana, a Python startuje od nowa");
+
+  await strona.getByRole("link", { name: "Quiz" }).click();
+  for (let i = 0; i < pierwsza.quiz.length; i += 1) {
+    await strona.locator(".odpowiedzi button").first().click();
+    await strona.getByRole("button", { name: /Następne pytanie|Zobacz wynik/ }).click();
+  }
+  await strona.locator(".wynik-quizu .liczba").waitFor();
+  sprawdz(true, "quiz dochodzi do wyniku");
+
+  // Lekcje z bibliotekami i z testami tylko na komputer.
+  for (const [slug, numer] of [["pandas", 1], ["cli", 1], ["sql", 1]]) {
+    const inna = lekcja(slug);
+    await otworz(strona, `#/lekcja/${inna.kod}/cwiczenia/${numer}`);
+    await edytor(strona).fill(inna.cwiczenia.kroki[numer - 1].rozwiazanie);
+    await przycisk(strona, "Sprawdź").click();
+    await strona.locator(".werdykt.ok").waitFor();
+    sprawdz(true, `ćwiczenie z lekcji ${slug} zaliczone`);
+  }
+
+  // Terminal na niby i piaskownica z rysunkiem.
+  await otworz(strona, `#/lekcja/${lekcja("git").kod}/teoria`);
+  for (const polecenie of ["git init", 'echo "Kupić mleko" > lista.txt', "git status", "git add lista.txt", 'git commit -m "Pierwsza lista"']) {
+    await strona.getByLabel("Polecenie", { exact: true }).fill(polecenie);
+    await strona.keyboard.press("Enter");
+  }
+  sprawdz(await strona.locator(".misje .ok").count() === 5, "git na niby zalicza kolejne zadania");
+  await otworz(strona, "#/piaskownica");
+  await przycisk(strona, "Uruchom").click();
+  await strona.locator(".rysunek svg path").first().waitFor();
+  sprawdz(true, "piaskownica rysuje płatek śniegu");
+  await zrzut(strona, "5-piaskownica");
+
+  // Każda teoria otwiera się bez błędów.
+  for (const { kod } of kurs.lekcje) {
+    await strona.evaluate((hash) => { location.hash = hash; }, `#/lekcja/${kod}/teoria`);
+    await strona.locator("article.tresc h1").filter({ hasText: `Lekcja ${kod}` }).waitFor();
+    if (!await bezPrzewijania(strona)) throw new Error(`lekcja ${kod} przewija się w poziomie`);
+  }
+  await otworz(strona, "");
+  sprawdz(await strona.locator(".mapa .zaliczona").count() === 1, "postęp przetrwał przeładowanie");
+  sprawdz(bledy.length === 0, `komputer: brak błędów JavaScript ${bledy.join("; ")}`);
+}
+
+async function telefon(przegladarka) {
+  const { kontekst, strona, bledy } = await nowaStrona(przegladarka, devices["Pixel 7"]);
+  // Zapis z pierwszej wersji aplikacji (16 lekcji pod numerami, cały plik w jednym polu).
+  await strona.addInitScript(() => {
+    if (!localStorage.getItem("kurs-programowania-v2")) localStorage.setItem("kurs-programowania-v1", JSON.stringify({
+      lekcje: { "05": { ok: 1, wszystkie: 1, zaliczona: true } }, quizy: { "05": { najlepszy: 3, pytania: 4 } },
+      kod: { "01": "import x\n\n\n# Ćwiczenie 1\ndef moje(): return 1\n\n\n# Ćwiczenie 2\npass\n" } }));
+  });
+  await otworz(strona, "");
+  sprawdz(await strona.locator(".lekcje li:visible").count() === kurs.lekcje.length && await bezPrzewijania(strona), "telefon: lista lekcji bez przewijania w poziomie");
+  sprawdz(await strona.locator(".lekcje .zaliczona").innerText().then((t) => t.includes("JSON")), "stary postęp trafia do właściwej lekcji (JSON)");
+  await otworz(strona, `#/lekcja/${lekcja("klasy_i_wyjatki").kod}/cwiczenia/1`);
+  sprawdz((await edytor(strona).innerText()).includes("def moje()"), "stary kod trafia do właściwego ćwiczenia");
+  sprawdz(await strona.locator(".znaki").isVisible() && await bezPrzewijania(strona), "telefon: pasek znaków nad edytorem");
+  await edytor(strona).fill("");
+  await edytor(strona).click();
+  await strona.keyboard.type("def f(x):");
+  await strona.keyboard.press("Enter");
+  await przycisk(strona, "[").click();
+  sprawdz((await edytor(strona).innerText()).includes("\n    ["), "Enter po dwukropku wcina, pasek wstawia znaki");
+  await zrzut(strona, "6-telefon");
+  for (const { kod } of kurs.lekcje) {
+    await strona.evaluate((hash) => { location.hash = hash; }, `#/lekcja/${kod}/teoria`);
+    await strona.locator("article.tresc h1").filter({ hasText: `Lekcja ${kod}` }).waitFor();
+    if (!await bezPrzewijania(strona)) throw new Error(`telefon: lekcja ${kod} przewija się w poziomie`);
+  }
+  sprawdz(true, "telefon: wszystkie lekcje mieszczą się na ekranie");
+
+  await strona.evaluate(() => navigator.serviceWorker.ready);
+  await kontekst.setOffline(true);
+  await otworz(strona, "#/lekcja/02/cwiczenia/1");
+  await strona.reload();
+  await edytor(strona).fill(lekcja("decyzje_i_petle").cwiczenia.kroki[0].rozwiazanie);
+  await przycisk(strona, "Sprawdź").click();
+  await strona.locator(".werdykt.ok").waitFor();
+  sprawdz(true, "offline: aplikacja i Python działają bez sieci");
+  sprawdz(bledy.length === 0, `telefon: brak błędów JavaScript ${bledy.join("; ")}`);
 }
 
 const serwer = spawn("python3", ["-m", "http.server", String(PORT), "--bind", "127.0.0.1", "-d", DIST], { stdio: "ignore" });
 await new Promise((rozwiaz) => setTimeout(rozwiaz, 800));
 const przegladarka = await chromium.launch({ executablePath: process.env.CHROME_PATH || "/usr/bin/google-chrome" });
-
 try {
-  const kontekst = await przegladarka.newContext({ ...devices["Pixel 7"], locale: "pl-PL" });
-  const strona = await kontekst.newPage();
-  const bledyStrony = [];
-  strona.on("pageerror", (blad) => bledyStrony.push(blad.message));
-
-  await strona.goto(`${ADRES}?limit_ms=4000`);
-  await strona.getByRole("heading", { name: "Kurs programowania" }).waitFor();
-  sprawdz(await strona.locator(".lista-lekcji li").count() === kurs.lekcje.length, `lista ma ${kurs.lekcje.length} lekcji`);
-  const szerokosc = await strona.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth);
-  sprawdz(szerokosc, "brak przewijania w poziomie na telefonie");
-  await zrzut(strona, "1-start");
-
-  await strona.getByRole("button", { name: /Zacznij od/ }).click();
-  await strona.locator("article.teoria h2").first().waitFor();
-  sprawdz((await strona.locator("article.teoria pre").count()) > 3, "teoria lekcji 01 ma bloki kodu");
-  await zrzut(strona, "2-teoria");
-
-  await strona.getByRole("link", { name: "Ćwiczenia" }).click();
-  await strona.getByText("Python gotowy.").waitFor({ timeout: 120000 });
-  await strona.getByRole("button", { name: "▶ Sprawdź" }).click();
-  await strona.getByText("0/14 testów zaliczonych").waitFor({ timeout: 30000 });
-  sprawdz(true, "szkielet lekcji 01: 0/14, reszta czeka na kod");
-
-  const zBledem = lekcja("01").rozwiazania.replace('return f"Cześć, {imie}!"', 'return f"Cześć {imie}"');
-  await wpiszKod(strona, zBledem);
-  await strona.getByRole("button", { name: "▶ Sprawdź" }).click();
-  await strona.getByText("13/14 testów zaliczonych").waitFor({ timeout: 30000 });
-  sprawdz(await strona.locator(".testy .blad pre").innerText().then((t) => t.includes("Cześć Ala")), "błąd pokazuje różnicę wyniku");
-  await zrzut(strona, "3-blad");
-
-  await wpiszKod(strona, lekcja("01").rozwiazania);
-  await strona.getByRole("button", { name: "▶ Sprawdź" }).click();
-  await strona.getByText(/Lekcja zaliczona! 14\/14/).waitFor({ timeout: 30000 });
-  sprawdz(true, "rozwiązanie zalicza lekcję 01");
-  await zrzut(strona, "4-zaliczona");
-
-  await wpiszKod(strona, 'print("Cześć z telefonu!")\n');
-  await strona.getByRole("button", { name: "Uruchom" }).click();
-  await strona.locator("pre.wyjscie").getByText("Cześć z telefonu!").waitFor();
-  sprawdz(true, "Uruchom pokazuje wyjście programu");
-
-  await wpiszKod(strona, "def powitanie(imie):\n    while True:\n        pass\n");
-  await strona.getByRole("button", { name: "▶ Sprawdź" }).click();
-  await strona.getByText(/Przerwano po 4 s/).waitFor({ timeout: 20000 });
-  await strona.getByText("Python gotowy.").waitFor({ timeout: 120000 });
-  sprawdz(true, "nieskończona pętla jest przerywana, a Python startuje od nowa");
-
-  await strona.locator("textarea.edytor").fill("");
-  await strona.locator("textarea.edytor").click();
-  await strona.keyboard.type("def f(x):");
-  await strona.keyboard.press("Enter");
-  await strona.getByRole("button", { name: "(", exact: true }).click();
-  sprawdz(await strona.locator("textarea.edytor").inputValue() === "def f(x):\n    (", "Enter po dwukropku wcina, pasek klawiszy wstawia znaki");
-
-  await strona.getByRole("link", { name: "Quiz" }).click();
-  for (let pytanie = 0; pytanie < lekcja("01").quiz.length; pytanie += 1) {
-    await strona.locator(".odpowiedzi button").first().click();
-    await strona.getByRole("button", { name: /Następne pytanie|Wynik/ }).click();
-  }
-  await strona.getByText(/Wynik: \d\/4/).waitFor();
-  sprawdz(true, "quiz przechodzi do wyniku");
-  await zrzut(strona, "5-quiz");
-
-  await strona.goto(`${ADRES}#/lekcja/07/cwiczenia`);
-  await strona.getByText("Python gotowy.").waitFor({ timeout: 120000 });
-  await wpiszKod(strona, lekcja("07").rozwiazania);
-  await strona.getByRole("button", { name: "▶ Sprawdź" }).click();
-  await strona.getByText(/Lekcja zaliczona! 8\/8/).waitFor({ timeout: 90000 });
-  sprawdz(true, "lekcja 07 (pandas) działa w telefonie");
-
-  await strona.goto(`${ADRES}#/lekcja/03/cwiczenia`);
-  await strona.getByText("Python gotowy.").waitFor({ timeout: 120000 });
-  await wpiszKod(strona, lekcja("03").rozwiazania);
-  await strona.getByRole("button", { name: "▶ Sprawdź" }).click();
-  await strona.getByText(/Lekcja zaliczona! 9\/9/).waitFor({ timeout: 30000 });
-  sprawdz(await strona.getByText(/Tylko na komputerze/).count() === 2, "testy z subprocess oznaczone „tylko na komputerze”, lekcja 03 zaliczona");
-  await zrzut(strona, "6-tylko-komputer");
-  const naglowek = await strona.locator(".gora .naglowek").boundingBox();
-  const zakladkiLekcji = await strona.locator(".zakladki").boundingBox();
-  sprawdz(zakladkiLekcji.y >= naglowek.y + naglowek.height, "zakładki nie nachodzą na dwulinijkowy tytuł lekcji");
-  await strona.emulateMedia({ colorScheme: "dark" });
-  await strona.goto(`${ADRES}#/lekcja/03/teoria`);
-  await strona.locator("article.teoria h2").first().waitFor();
-  await zrzut(strona, "6b-ciemny-motyw");
-  await strona.emulateMedia({ colorScheme: "light" });
-
-  await strona.goto(ADRES);
-  await strona.locator(".lista-lekcji li.zaliczona").first().waitFor();
-  sprawdz(await strona.locator(".lista-lekcji li.zaliczona").count() === 3, "postęp (3 lekcje) przetrwał przeładowanie");
-  await zrzut(strona, "7-postep");
-
-  await strona.evaluate(() => navigator.serviceWorker.ready);
-  await kontekst.setOffline(true);
-  await strona.reload();
-  await strona.getByRole("heading", { name: "Kurs programowania" }).waitFor();
-  await strona.goto(`${ADRES}#/lekcja/02/cwiczenia`);
-  await strona.getByText("Python gotowy.").waitFor({ timeout: 120000 });
-  await strona.getByRole("button", { name: "▶ Sprawdź" }).click();
-  await strona.getByText("0/14 testów zaliczonych").waitFor({ timeout: 30000 });
-  sprawdz(true, "offline: aplikacja i Python działają bez sieci");
-
-  sprawdz(bledyStrony.length === 0, `brak błędów JavaScript na stronie${bledyStrony.length ? `: ${bledyStrony.join("; ")}` : ""}`);
-  console.log("\nAplikacja mobilna działa.");
+  await Promise.all([komputer(przegladarka), telefon(przegladarka)]);
+  console.log("\nAplikacja działa.");
 } finally {
   await przegladarka.close();
   serwer.kill();
