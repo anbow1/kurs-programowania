@@ -66,6 +66,22 @@ zależności przy każdej zmianie przecinka w kodzie.
 `.dockerignore` (jak `.gitignore`) wyklucza z kontekstu `.venv`, `.git`,
 `__pycache__`, **`.env`**.
 
+Symulacja: ile trwa budowanie, gdy zmieni się jeden plik? Wszystko od zmienionej warstwy w dół liczy się od nowa.
+
+```python uruchom
+def czas_budowania(warstwy, zmieniona):
+    od = [nazwa for nazwa, _ in warstwy].index(zmieniona)
+    return sum(sekundy for _, sekundy in warstwy[od:])
+
+dobrze = [("requirements.txt", 1), ("pip install", 60), ("kod", 1)]
+zle = [("kod", 1), ("requirements.txt", 1), ("pip install", 60)]
+
+czas_budowania(dobrze, "kod")
+czas_budowania(zle, "kod")
+```
+
+<!-- pytanie {"pytanie": "Obraz i kontener mają się do siebie jak…", "odpowiedzi": ["plik do katalogu", "klasa do obiektu", "funkcja do zmiennej", "serwer do klienta"], "poprawna": 1, "wyjasnienie": "Z jednej klasy powstaje wiele obiektów, a z jednego obrazu wiele kontenerów."} -->
+
 ### Polecenia
 
 ```bash

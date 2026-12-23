@@ -40,7 +40,7 @@ brak przecinka po ostatnim elemencie, `true/false/null` małymi literami.
 | `null` | `None` |
 
 Czego JSON **nie ma**: dat, zbiorów, krotek (zamieniają się w listy), bajtów,
-`Decimal`. Trzeba je zamienić samemu — np. datę na napis ISO `"2026-09-27"`.
+`Decimal`. Trzeba je zamienić samodzielnie — np. datę na napis ISO `"2026-09-27"`.
 
 ### Moduł json
 
@@ -76,11 +76,32 @@ json.dumps({"dzis": date(2026, 9, 27)}, default=na_json)   # '{"dzis": "2026-09-
 `json.JSONDecodeError` (podklasa `ValueError`) ma pola `lineno`, `colno` i
 `msg` — pokaż je użytkownikowi, zamiast „coś nie tak z plikiem”.
 
+Zobacz, jak dokładny jest komunikat. Popraw tekst tak, żeby błąd zniknął:
+
+```python uruchom
+import json
+
+tekst = '{"imie": "Ala", "wiek": 16,}'
+try:
+    print(json.loads(tekst))
+except json.JSONDecodeError as blad:
+    print(f"linia {blad.lineno}, kolumna {blad.colno}: {blad.msg}")
+```
+
+<!-- pytanie {"pytanie": "Który zapis jest poprawnym JSON-em?", "odpowiedzi": ["`{'a': 1}`", "`{\"a\": True}`", "`{\"a\": null}`", "`{a: 1}`"], "poprawna": 2, "wyjasnienie": "JSON wymaga podwójnych cudzysłowów także przy kluczach, a wartości to true, false i null małymi literami."} -->
+
 ### Zagnieżdżone dane
 
 Odpowiedzi API bywają głębokie: `dane["wyniki"][0]["adres"]["miasto"]`. Każdy
 krok może rzucić `KeyError`/`IndexError`. Pomaga funkcja „ścieżkowa” (ćw. 3)
 albo `dict.get()` na każdym poziomie.
+
+```python uruchom
+odpowiedz = {"uzytkownicy": [{"imie": "Ala", "adres": {"miasto": "Kraków"}}, {"imie": "Olek"}]}
+
+odpowiedz["uzytkownicy"][0]["adres"]["miasto"]
+odpowiedz["uzytkownicy"][1].get("adres", {}).get("miasto", "brak danych")
+```
 
 ### Walidacja
 

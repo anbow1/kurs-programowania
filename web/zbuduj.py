@@ -1,4 +1,4 @@
-"""Buduje aplikację mobilną (PWA) kursu do katalogu web/dist.
+"""Buduje aplikację kursu (PWA) do katalogu web/dist.
 
     python web/zbuduj.py                          # pobiera Pyodide przy pierwszym uruchomieniu
     python web/zbuduj.py --pyodide plik.tar.bz2   # użyj już pobranego archiwum
@@ -43,7 +43,7 @@ DATA_W_ZIP = (2026, 1, 1, 0, 0, 0)
 
 
 def main(argumenty: list[str] | None = None) -> int:
-    parser = argparse.ArgumentParser(description="Buduje aplikację mobilną kursu do web/dist.")
+    parser = argparse.ArgumentParser(description="Buduje aplikację kursu do web/dist.")
     parser.add_argument("--pyodide", type=Path, help="lokalne archiwum pyodide-X.tar.bz2 (zamiast pobierania)")
     opcje = parser.parse_args(argumenty)
 

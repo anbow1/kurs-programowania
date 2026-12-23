@@ -65,6 +65,21 @@ next(kwadraty)                            # 0
 Typowe wzorce: **partie** (wysyłanie danych do API po 100 sztuk) i **okna
 przesuwne** (średnia krocząca, n-gramy, fragmenty tekstu do RAG).
 
+Generator Fibonacciego mógłby działać bez końca, ale liczy tylko tyle, o ile poprosisz:
+
+```python uruchom
+from itertools import islice, takewhile
+
+def fibonacci():
+    a, b = 0, 1
+    while True:
+        yield a
+        a, b = b, a + b
+
+list(islice(fibonacci(), 12))
+sum(n for n in takewhile(lambda n: n < 1000, fibonacci()) if n % 2 == 0)
+```
+
 ### Grafy
 
 Graf to **węzły** i **krawędzie**. Wszędzie: sieci drogowe, zależności
@@ -112,6 +127,8 @@ Graf skierowany **bez cykli** (DAG) opisuje zależności: „testy po budowaniu�
 każde zadanie idzie po swoich zależnościach. Algorytm Kahna: bierz zadania bez
 niespełnionych zależności, „odhaczaj” je, powtarzaj. Jeśli zostaną zadania,
 których nie da się wziąć — jest **cykl**.
+
+<!-- pytanie {"pytanie": "Które zadanie można zrobić jako pierwsze? Zależności: A po B, B po C, D po C.", "odpowiedzi": ["A", "B", "C", "D"], "poprawna": 2, "wyjasnienie": "Tylko C na nic nie czeka. Możliwa kolejność: C, B, D, A albo C, B, A, D albo C, D, B, A."} -->
 
 ### Grafy stanów — jak działają agenci
 

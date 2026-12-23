@@ -85,6 +85,20 @@ Wersje porównujemy **liczbowo po segmentach**: `1.10.0 > 1.9.2`, bo 10 > 9
 przecinkiem: `>=2.0,<3` znaczy „dowolna 2.x”. Konwencja SemVer:
 `MAJOR.MINOR.PATCH` — zmiana MAJOR może psuć zgodność.
 
+Zobacz sam problem i jego rozwiązanie:
+
+```python uruchom
+"1.10.0" > "1.9.2"      # tekst: porównywanie znak po znaku
+
+def segmenty(wersja):
+    return [int(czesc) for czesc in wersja.split(".")]
+
+segmenty("1.10.0")
+segmenty("1.10.0") > segmenty("1.9.2")
+```
+
+<!-- pytanie {"pytanie": "Która wersja spełnia warunek `>=2.0,<3`?", "odpowiedzi": ["1.9", "3.0", "2.14.1", "3.0.1"], "poprawna": 2, "wyjasnienie": "Przecinek znaczy „i”: co najmniej 2.0 i jednocześnie mniej niż 3. To przedział [2.0, 3)."} -->
+
 ### Nazwy pakietów
 
 `Scikit_Learn`, `scikit-learn` i `scikit.learn` to ten sam pakiet: pip

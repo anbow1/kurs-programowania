@@ -13,7 +13,7 @@ dołu, dokładnie tak, jak są napisane. Nie domyśla się, co autor miał na my
 To wada (każda literówka ma znaczenie) i ogromna zaleta: ten sam program zawsze
 robi to samo.
 
-**Python** to język, w którym zapiszemy te polecenia. Naciśnij ▶ pod kodem, a
+**Python** to język, w którym zapiszemy te polecenia. Naciśnij **Uruchom** pod kodem, a
 potem zmień liczby i uruchom jeszcze raz. Tu nie da się niczego zepsuć.
 
 ```python uruchom

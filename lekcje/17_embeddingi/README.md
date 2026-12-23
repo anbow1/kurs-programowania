@@ -60,6 +60,8 @@ cosinus([1, 0], [0, 5])
 cosinus([1, 2, 3], [3, 2, 1])
 ```
 
+<!-- pytanie {"pytanie": "Wektory a i 3a (ten sam kierunek, trzykrotna długość). Ile wynosi ich cosinus?", "odpowiedzi": ["1/3", "3", "1", "0"], "poprawna": 2, "wyjasnienie": "Cosinus zależy tylko od kąta, a ten wynosi 0°. Długość się skraca."} -->
+
 ### Embeddingi „ręczne”: worek słów (bag of words)
 
 Najprostszy wektor: słownik słów, a na pozycji *i* — ile razy słowo *i*

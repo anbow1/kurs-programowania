@@ -149,7 +149,8 @@ export function zakladkaCwiczen(kurs, lekcja, wybrany, odswiezZakladke) {
   return { wezel, usun: () => edytor.usun() };
 }
 
-const wielka = (tekst) => tekst.charAt(0).toUpperCase() + tekst.slice(1);
+// Tylko zwykłe słowa: „πr²” nie może stać się „Πr²”.
+const wielka = (tekst) => tekst.trim().replace(/^[a-ząćęłńóśźż](?=[a-ząćęłńóśźż])/, (litera) => litera.toUpperCase());
 
 /** Wywołanie z docstringa: „>>> f(2)” albo „Spróbuj: f(2)”; bez przykładu — sama nazwa funkcji. */
 function przyklad(kod) {

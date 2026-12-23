@@ -21,7 +21,7 @@ Ten sam model w dwóch różnych harnessach potrafi mieć wyraźnie różne wyni
 |---|---|---|
 | **pętla** | pyta model, wykonuje, odsyła wynik, powtarza | jedna odpowiedź i koniec |
 | **narzędzia** | czytanie, edycja, wyszukiwanie, terminal | model tylko opisuje, co by zrobił |
-| **uprawnienia** | co wolno samemu, a o co trzeba zapytać | jedna pomyłka kasuje projekt |
+| **uprawnienia** | co wolno bez pytania, a o co trzeba zapytać | jedna pomyłka kasuje projekt |
 | **kontekst** | co trafia do okna, a co się streszcza | okno się zapycha, model się gubi |
 | **instrukcje projektu** | zasady, których nie widać w kodzie | za każdym razem tłumaczysz od nowa |
 | **sprawdzanie** | testy, linter, uruchomienie | „gotowe!”, choć nie działa |

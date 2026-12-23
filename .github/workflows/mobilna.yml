@@ -1,5 +1,5 @@
-# Wersja mobilna: buduje aplikację (PWA z Pyodide), sprawdza cały kurs w Pyodide
-# i w emulowanym telefonie, składa APK na Androida. Na main publikuje wydanie
+# Aplikacja webowa: buduje ją (PWA z Pyodide), sprawdza cały kurs w Pyodide
+# i w przeglądarce w rozmiarze komputera i telefonu, składa APK na Androida. Na main publikuje wydanie
 # "mobilna-latest" z plikiem kurs-programowania.apk i spakowaną aplikacją webową.
 #
 # Stały podpis APK (aktualizacje instalują się jedna na drugiej): sekrety
@@ -46,11 +46,17 @@ jobs:
       - name: Cały kurs w Pyodide
         run: node web/test_pyodide.mjs
 
-      - name: Test w emulowanym telefonie
+      - name: Symulator terminala i zgodność edytora ze źródłem
         working-directory: web
         run: |
           npm ci
-          CHROME_PATH="$(command -v google-chrome)" node test_e2e.mjs zrzuty
+          node --test test_powloka.mjs
+          npm run edytor
+          git diff --exit-code aplikacja/vendor/edytor.js
+
+      - name: Test w przeglądarce (komputer i telefon)
+        working-directory: web
+        run: CHROME_PATH="$(command -v google-chrome)" node test_e2e.mjs zrzuty
 
       - uses: actions/upload-artifact@v4
         if: always()

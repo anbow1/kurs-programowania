@@ -99,6 +99,18 @@ Błędy 429 i 5xx bywają chwilowe. Ponawiamy, czekając coraz dłużej:
 0.5 s, 1 s, 2 s, 4 s… z górnym limitem. Nie ponawiamy 4xx (poza 429) — to
 nasz błąd, powtórka nic nie da. Liczba prób musi być **skończona**.
 
+Kolejne opóźnienia to ciąg geometryczny obcięty z góry:
+
+```python uruchom
+def opoznienia(ile, start=0.5, limit=8):
+    return [min(start * 2 ** n, limit) for n in range(ile)]
+
+opoznienia(7)
+sum(opoznienia(7))       # tyle sekund czekania w najgorszym razie
+```
+
+<!-- pytanie {"pytanie": "Serwer odpowiada 404. Czy warto ponowić to samo zapytanie za chwilę?", "odpowiedzi": ["Tak, zawsze", "Tak, z rosnącym opóźnieniem", "Nie, bo błąd jest po naszej stronie: takiego zasobu nie ma", "Nie, bo 404 oznacza sukces"], "poprawna": 2, "wyjasnienie": "Ponawia się 429 i 5xx, czyli kłopoty chwilowe. 404 za chwilę będzie nadal 404."} -->
+
 ### Paginacja
 
 Duże listy przychodzą stronami: odpowiedź zawiera dane i wskaźnik następnej

@@ -1,6 +1,6 @@
 // Edytor kodu (CodeMirror 6) w jednym pliku. Źródło dla aplikacja/vendor/edytor.js:
 //   cd web && npm ci && npm run edytor
-import { autocompletion, closeBrackets, closeBracketsKeymap, completionKeymap } from "@codemirror/autocomplete";
+import { acceptCompletion, autocompletion, closeBrackets, closeBracketsKeymap, completionKeymap } from "@codemirror/autocomplete";
 import { defaultKeymap, history, historyKeymap, indentWithTab } from "@codemirror/commands";
 import { python, pythonLanguage } from "@codemirror/lang-python";
 import { sql, SQLite } from "@codemirror/lang-sql";
@@ -61,8 +61,9 @@ export function utworzEdytor({ rodzic, kod, jezyk = "python", numeryLinii = true
       extensions: [
         numeryLinii ? [lineNumbers(), highlightActiveLineGutter(), highlightActiveLine()] : [],
         history(), drawSelection(), indentOnInput(), bracketMatching(), closeBrackets(),
-        // Podpowiadanie dopiero od drugiej litery: mniej rozprasza na początku nauki.
-        autocompletion({ activateOnTypingDelay: 250 }),
+        // Podpowiedź wybiera Tab, bo Enter ma zawsze znaczyć „nowa linia”.
+        autocompletion({ activateOnTypingDelay: 250, defaultKeymap: false }),
+        Prec.high(keymap.of([{ key: "Tab", run: acceptCompletion }, ...completionKeymap.filter((skrot) => skrot.key !== "Enter")])),
         indentUnit.of("    "), EditorState.tabSize.of(4),
         jezyk === "sql" ? sql({ dialect: SQLite }) : python(),
         syntaxHighlighting(kolory), wyglad, zaznaczenie,
@@ -70,7 +71,7 @@ export function utworzEdytor({ rodzic, kod, jezyk = "python", numeryLinii = true
           { key: "Mod-Enter", run: () => { (naSprawdz || naUruchom)(); return true; } },
           { key: "Shift-Enter", run: () => { naUruchom(); return true; } },
         ])),
-        keymap.of([...closeBracketsKeymap, ...defaultKeymap, ...historyKeymap, ...completionKeymap, indentWithTab]),
+        keymap.of([...closeBracketsKeymap, ...defaultKeymap, ...historyKeymap, indentWithTab]),
         EditorView.contentAttributes.of({ "aria-label": etykieta, autocapitalize: "off", autocorrect: "off", spellcheck: "false" }),
         tylkoOdczyt.of([]),
         EditorView.updateListener.of((zmiana) => { if (zmiana.docChanged) naZmiane(zmiana.state.doc.toString()); }),

@@ -78,6 +78,8 @@ To symulator: prawdziwe polecenia, ale repozytorium na niby. Pod spodem zobaczys
 
 <!-- widzet: terminal git -->
 
+<!-- pytanie {"pytanie": "Plik jest zmieniony, ale nie było `git add`. Co zrobi `git commit -m \"zmiana\"`?", "odpowiedzi": ["Zapisze zmianę", "Nie zapisze jej: commit bierze tylko to, co jest w poczekalni", "Usunie zmianę", "Wyśle ją na GitHub"], "poprawna": 1, "wyjasnienie": "Dzięki poczekalni decydujesz, które zmiany trafią do tej migawki."} -->
+
 ### Konflikty
 
 Gdy dwie gałęzie zmieniły te same linie, git wstawia znaczniki:
@@ -105,7 +107,7 @@ całe scalanie.
 | cofnąć commit, który już jest na serwerze | `git revert <hash>` (nowy commit-odwrotność) |
 | schować zmiany na chwilę | `git stash` / `git stash pop` |
 
-Nie przepisuj historii, którą już wypchnąłeś (`reset --hard` + `push --force`)
+Nie przepisuj historii, która jest już wypchnięta (`reset --hard` + `push --force`)
 — inni mają ją u siebie.
 
 ### .gitignore

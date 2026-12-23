@@ -110,6 +110,8 @@ ORDER BY suma DESC;
 
 `NULL` to „nieznane”: `NULL = NULL` nie jest prawdą — pisz `IS NULL`.
 
+<!-- pytanie {"pytanie": "Trzech klientów ma zamówienia, a jeden (Bartek) nie. Ile osób zobaczysz po zwykłym `JOIN` klientów z zamówieniami?", "odpowiedzi": ["Cztery", "Trzy", "Jedną", "Żadnej"], "poprawna": 1, "wyjasnienie": "JOIN zostawia tylko pasujące pary. Bartek pojawi się dopiero przy LEFT JOIN, z wartościami NULL."} -->
+
 ### Python: sqlite3
 
 ```python
@@ -137,6 +139,8 @@ conn.execute("SELECT * FROM klienci WHERE imie = ?", (imie,))    # DOBRZE: szuka
 ```
 
 Wartości **zawsze** przez `?` (parametry). Sklejanie tekstu = luka.
+
+<!-- pytanie {"pytanie": "Dlaczego nie wolno wklejać tekstu użytkownika wprost do zapytania SQL?", "odpowiedzi": ["Bo zapytanie będzie wolniejsze", "Bo tekst może zawierać własne polecenia SQL", "Bo SQL nie zna polskich liter", "Bo baza się zapełni"], "poprawna": 1, "wyjasnienie": "Parametry `?` przekazują wartość osobno, więc baza nigdy nie potraktuje jej jak polecenia."} -->
 
 ### Transakcje
 

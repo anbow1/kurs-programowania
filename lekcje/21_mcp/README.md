@@ -59,6 +59,27 @@ Standardowe kody błędów:
 | -32602 | Invalid params | złe parametry, np. nieznane narzędzie |
 | -32603 | Internal error | błąd serwera |
 
+Serwer to w środku funkcja „wiadomość → odpowiedź”. Miniatura:
+
+```python uruchom
+import json
+
+def obsluz(linia):
+    zadanie = json.loads(linia)
+    if "id" not in zadanie:
+        return None                       # powiadomienie: bez odpowiedzi
+    if zadanie["method"] == "ping":
+        return json.dumps({"jsonrpc": "2.0", "id": zadanie["id"], "result": {}})
+    blad = {"code": -32601, "message": "Method not found"}
+    return json.dumps({"jsonrpc": "2.0", "id": zadanie["id"], "error": blad})
+
+print(obsluz('{"jsonrpc": "2.0", "id": 1, "method": "ping"}'))
+print(obsluz('{"jsonrpc": "2.0", "id": 2, "method": "zatancz"}'))
+print(obsluz('{"jsonrpc": "2.0", "method": "notifications/initialized"}'))
+```
+
+<!-- pytanie {"pytanie": "Po co w żądaniu jest `id`?", "odpowiedzi": ["Żeby zalogować użytkownika", "Żeby dopasować odpowiedź do pytania", "Żeby policzyć tokeny", "To numer wersji protokołu"], "poprawna": 1, "wyjasnienie": "Odpowiedzi mogą przyjść w innej kolejności. Wiadomość bez id to powiadomienie, na które nikt nie odpowiada."} -->
+
 ### Cykl życia sesji
 
 ```

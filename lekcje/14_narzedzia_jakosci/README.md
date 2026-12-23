@@ -74,6 +74,19 @@ standardowej, ale pytest uruchamia też testy unittest.
 Dobre testy: nazwa jak zdanie, jeden powód do porażki, zawsze przypadek
 brzegowy (0, pusto, granica zakresu) i jedna wartość znana z zewnątrz.
 
+Test nie potrzebuje niczego więcej niż `assert`. Oto funkcja z błędem, którego jeden test nie widzi, a drugi tak:
+
+```python uruchom
+def rabat(cena, procent):
+    return cena - procent         # błąd: odejmuje procent, a nie część ceny
+
+def czy_przechodzi(warunek):
+    return "zielony" if warunek else "CZERWONY"
+
+czy_przechodzi(rabat(100, 10) == 90)     # przypadkiem się zgadza!
+czy_przechodzi(rabat(200, 10) == 180)
+```
+
 ### Pokrycie — i jego pułapka
 
 ```bash
@@ -89,7 +102,9 @@ też „pokrywa” linie.
 **Testowanie mutacyjne** odpowiada na lepsze pytanie: *czy testy wykryją
 błąd?* Narzędzie (np. `mutmut`) psuje kod — zamienia `<` na `<=`, `//` na `/`,
 `+` na `-` — i uruchamia testy. Jeśli nadal przechodzą, mutant „przeżył” i
-znalazłeś dziurę w testach. To robisz w ćwiczeniu 1.
+w testach jest dziura. To robisz w ćwiczeniu 1.
+
+<!-- pytanie {"pytanie": "Pokrycie wynosi 100%. Co to na pewno znaczy?", "odpowiedzi": ["Program nie ma błędów", "Każda linia została wykonana podczas testów", "Każdy wynik został sprawdzony", "Testów jest wystarczająco dużo"], "poprawna": 1, "wyjasnienie": "Wykonana nie znaczy sprawdzona. Test bez asercji też podnosi pokrycie."} -->
 
 ### ruff — lint i format
 

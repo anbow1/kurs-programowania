@@ -69,6 +69,10 @@ class TestMostu(unittest.TestCase):
         self.assertEqual(wynik["kroki"][3]["zwraca"], "3")
         self.assertEqual(wynik["kroki"][-1]["zmienne"], [["y", "3"]])
 
+    def test_sledzenie_pokazuje_zmienna_znana_z_wczesniejszego_przykladu(self) -> None:
+        wynik = json.loads(most.przesledz("01", '["x = 1\\nniewazna = 2"]', "x = 5\nx\n"))
+        self.assertEqual(wynik["kroki"][-1]["zmienne"], [["x", "5"]])
+
     def test_sledzenie_nieskonczonej_petli_jest_ucinane(self) -> None:
         wynik = json.loads(most.przesledz("01", "[]", "n = 0\nwhile True:\n    n += 1\n"))
         self.assertTrue(wynik["ucieto"])

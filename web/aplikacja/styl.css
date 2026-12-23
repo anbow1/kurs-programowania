@@ -40,7 +40,7 @@
 
 * { box-sizing: border-box; min-width: 0; }
 /* Bez ligatur: == i != mają wyglądać dokładnie tak, jak się je wpisuje. */
-pre, code, .cm-editor, .terminal, input { font-variant-ligatures: none; }
+pre, code, .cm-editor, .terminal, input { font-variant-ligatures: none !important; }
 html { scroll-padding-top: 84px; -webkit-text-size-adjust: 100%; }
 body {
   margin: 0; color: var(--tekst); font: 16.5px/1.6 var(--czcionka); overflow-x: clip;
@@ -240,6 +240,7 @@ main { max-width: 1240px; margin: 0 auto; padding: 0 max(16px, env(safe-area-ins
 .widzet svg { display: block; width: 100%; height: auto; touch-action: pan-y; }
 .widzet svg text { font: 500 14px var(--czcionka); fill: var(--tekst); }
 .widzet .przewijany { overflow-x: auto; } .widzet .przewijany svg { min-width: 560px; }
+@media (max-width: 640px) { .widzet .przewijany::before { content: "przesuń rysunek w bok →"; position: sticky; left: 0; display: inline-block; font-size: .85rem; color: var(--cichy); } }
 @media (max-width: 600px) { .widzet svg.duzy-tekst text { font-size: 24px; } }
 .widzet .rzad { display: flex; flex-wrap: wrap; gap: 8px 14px; align-items: center; margin: 10px 0 0; }
 .widzet label { display: flex; flex-wrap: wrap; gap: 4px 10px; align-items: center; flex: 1 1 220px; font-size: .95rem; }

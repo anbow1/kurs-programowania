@@ -173,6 +173,8 @@ plik.read_text(encoding="utf-8").splitlines()
 
 `encoding="utf-8"` pilnuje, żeby polskie litery przetrwały na każdym systemie.
 
+<!-- pytanie {"pytanie": "Co wypisze kod: `a = [1, 2]`, `b = a`, `b.append(3)`, `print(a)`?", "odpowiedzi": ["[1, 2]", "[1, 2, 3]", "[3]", "Błąd"], "poprawna": 1, "wyjasnienie": "b = a nie kopiuje listy. Obie nazwy wskazują ten sam obiekt. Kopię tworzy a.copy()."} -->
+
 ### Czytanie błędów
 
 Czytaj traceback **od dołu**: ostatnia linia mówi *co* (np. `KeyError: 'x'`),

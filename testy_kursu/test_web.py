@@ -23,7 +23,7 @@ class TestOpisuLekcji(unittest.TestCase):
         opis = zbuduj.opis_lekcji(znajdz_lekcje("01"))
         self.assertNotIn("## Podpowiedzi", opis["teoria"])
         self.assertNotIn("## Ćwiczenia", opis["teoria"])
-        self.assertIn("## Teoria", opis["teoria"])
+        self.assertIn("### ", opis["teoria"])
 
     def test_quiz_i_pliki_cwiczen(self) -> None:
         opis = zbuduj.opis_lekcji(znajdz_lekcje("21"))

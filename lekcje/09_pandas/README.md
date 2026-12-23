@@ -56,6 +56,8 @@ df = df.assign(przychod=df["sztuki"] * df["cena_zl"])  # to samo, ale zwraca NOW
 Pętla `for` po wierszach (`iterrows`) bywa dziesiątki, a nawet setki razy
 wolniejsza — myśl kolumnami.
 
+<!-- pytanie {"pytanie": "Jak wybrać wiersze, w których sztuk jest więcej niż 5 i region to Północ?", "odpowiedzi": ["`df[df.sztuki > 5 and df.region == \"Północ\"]`", "`df[(df.sztuki > 5) & (df.region == \"Północ\")]`", "`df[df.sztuki > 5, df.region == \"Północ\"]`", "`df.sztuki > 5 & \"Północ\"`"], "poprawna": 1, "wyjasnienie": "Kolumny porównuje się element po elemencie, więc potrzebny jest znak & i nawiasy wokół każdego warunku."} -->
+
 ### Braki danych
 
 Puste pole w CSV to `NaN` (not a number).

@@ -135,6 +135,8 @@ re.match(r"(\w+):", tekst).group(1)
 Litera `r` przed cudzysłowem oznacza „surowy” tekst: ukośniki zostają takie, jak je wpiszesz. W terminalu
 to samo robi `grep`.
 
+<!-- pytanie {"pytanie": "Które wyrażenie pasuje dokładnie do kodu pocztowego 31-042?", "odpowiedzi": ["`\\d-\\d`", "`\\d{2}-\\d{3}`", "`\\w+`", "`[0-9]{5}`"], "poprawna": 1, "wyjasnienie": "Dwie cyfry, myślnik, trzy cyfry. Ostatnie wymaga pięciu cyfr z rzędu, bez myślnika."} -->
+
 ### Wypróbuj bezpiecznie
 
 Poniżej jest symulator terminala z małym dyskiem na niby. Wykonaj kolejne zadania:

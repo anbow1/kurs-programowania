@@ -124,7 +124,8 @@ def przesledz(kod_lekcji: str, poprzednie: str, kod: str) -> str:
 
     with _otoczenie(kod_lekcji) as (przestrzen, bufor):
         _po_cichu(json.loads(poprzednie), przestrzen, bufor)
-        znane = set(przestrzen)
+        # Zmienne z wcześniejszych przykładów pokazujemy tylko wtedy, gdy ten kod o nich wspomina.
+        ukryte = set(przestrzen) - _nazwy_w_kodzie(kod)
 
         def zapisz(ramka, zdarzenie: str, argument=None) -> None:
             nonlocal ucieto
@@ -137,7 +138,7 @@ def przesledz(kod_lekcji: str, poprzednie: str, kod: str) -> str:
             krok = {
                 "linia": ramka.f_lineno,
                 "funkcja": "" if glowny else funkcja,
-                "zmienne": [[nazwa, _krotko.repr(wartosc)] for nazwa, wartosc in zmienne.items() if _warta_pokazania(nazwa, wartosc, znane if glowny else ())],
+                "zmienne": [[nazwa, _krotko.repr(wartosc)] for nazwa, wartosc in zmienne.items() if _warta_pokazania(nazwa, wartosc, ukryte if glowny else set())],
                 "wydruk": bufor.getvalue().decode("utf-8", "replace"),
             }
             if zdarzenie == "return" and not glowny:
@@ -301,8 +302,15 @@ def _kod_wyjscia(kod: object) -> int:
     return kod if isinstance(kod, int) else 1
 
 
-def _warta_pokazania(nazwa: str, wartosc, znane) -> bool:
-    return not nazwa.startswith("__") and nazwa not in znane and not isinstance(
+def _nazwy_w_kodzie(kod: str) -> set[str]:
+    try:
+        return {wezel.id for wezel in ast.walk(ast.parse(kod)) if isinstance(wezel, ast.Name)}
+    except SyntaxError:
+        return set()
+
+
+def _warta_pokazania(nazwa: str, wartosc, ukryte: set[str]) -> bool:
+    return not nazwa.startswith("__") and nazwa not in ukryte and not isinstance(
         wartosc, (types.ModuleType, types.FunctionType, types.BuiltinFunctionType, type)
     )
 

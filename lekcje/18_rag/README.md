@@ -38,6 +38,17 @@ pytanie ─▶ embedding ─▶ top-k najbliższych fragmentów ─▶ prompt: k
 - Dziel po naturalnych granicach, gdy się da (akapity, nagłówki). Zapamiętaj
   **metadane**: plik, numer fragmentu, nagłówek — do cytowań.
 
+Najprostszy podział w działaniu. Zmień rozmiar i zakładkę, a potem zobacz, które słowa się powtarzają:
+
+```python uruchom
+tekst = "Towar można zwrócić w ciągu 14 dni od zakupu. Zwrot pieniędzy trwa do 7 dni."
+slowa = tekst.split()
+rozmiar, zakladka = 8, 3
+
+for poczatek in range(0, len(slowa) - zakladka, rozmiar - zakladka):
+    print(slowa[poczatek:poczatek + rozmiar])
+```
+
 ### Wyszukiwanie
 
 - **top-k** — ile fragmentów dołączyć (zwykle 3–10),
@@ -45,6 +56,24 @@ pytanie ─▶ embedding ─▶ top-k najbliższych fragmentów ─▶ prompt: k
   lepiej powiedzieć „nie wiem”, niż odpowiadać z nietrafionego kontekstu,
 - w praktyce łączy się wyszukiwanie wektorowe ze słownym (BM25) — *hybrid
   search* — i dokłada **reranker**, który dokładniej ocenia kandydatów.
+
+Całe wyszukiwanie w kilku liniach. Podobieństwem jest tu liczba wspólnych słów, a w ćwiczeniach użyjesz wektorów:
+
+```python uruchom
+dokumenty = [
+    "zwrot towaru jest możliwy w ciągu 14 dni",
+    "dostawa kurierem kosztuje 15 zł",
+    "sklep jest czynny od 9 do 17",
+]
+
+def podobienstwo(pytanie, dokument):
+    return len(set(pytanie.split()) & set(dokument.split()))
+
+pytanie = "ile kosztuje dostawa"
+sorted(dokumenty, key=lambda d: podobienstwo(pytanie, d), reverse=True)[0]
+```
+
+<!-- pytanie {"pytanie": "Właściwego fragmentu nie ma wśród znalezionych. Co zrobi dobrze ustawiony RAG?", "odpowiedzi": ["Odpowie z pamięci modelu", "Napisze, że nie wie na podstawie dokumentów", "Poda najbardziej prawdopodobną odpowiedź", "Zgłosi błąd serwera"], "poprawna": 1, "wyjasnienie": "Dlatego w prompcie jest wprost napisane, co zrobić, gdy źródła milczą. Zmyślona odpowiedź z przypisem byłaby gorsza niż brak odpowiedzi."} -->
 
 ### Prompt
 

@@ -110,6 +110,32 @@ while True:
 Plus bezpiecznik: **maksymalna liczba kroków**, żeby błąd nie zamienił się w
 nieskończoną (i drogą) pętlę.
 
+Cała pętla z atrapą modelu. Uruchom, a potem przejdź ją krok po kroku:
+
+```python uruchom
+def model(wiadomosci):
+    """Atrapa: najpierw prosi o narzędzie, a gdy zna wynik, odpowiada."""
+    ostatnia = wiadomosci[-1]
+    if ostatnia["rola"] == "wynik":
+        return {"stop": "end_turn", "tekst": f"To będzie {ostatnia['tresc']}."}
+    return {"stop": "tool_use", "narzedzie": "pomnoz", "argumenty": {"a": 17, "b": 23}}
+
+narzedzia = {"pomnoz": lambda a, b: a * b}
+wiadomosci = [{"rola": "user", "tresc": "Ile to 17 razy 23?"}]
+
+while True:
+    odpowiedz = model(wiadomosci)
+    if odpowiedz["stop"] != "tool_use":
+        break
+    print("Model prosi o:", odpowiedz["narzedzie"], odpowiedz["argumenty"])
+    wynik = narzedzia[odpowiedz["narzedzie"]](**odpowiedz["argumenty"])
+    wiadomosci.append({"rola": "wynik", "tresc": wynik})
+
+print(odpowiedz["tekst"])
+```
+
+<!-- pytanie {"pytanie": "Kto uruchamia funkcję `pobierz_pogode`?", "odpowiedzi": ["Model językowy", "Serwer z pogodą", "Twój program", "Przeglądarka użytkownika"], "poprawna": 2, "wyjasnienie": "Model zwraca tylko prośbę zapisaną w JSON. Wykonanie, sprawdzenie argumentów i zgoda człowieka należą do Twojego kodu."} -->
+
 ### Bezpieczeństwo
 
 - Argumenty od modelu to **niezaufane dane** — waliduj je jak wejście od
@@ -143,7 +169,7 @@ for blok in odpowiedz.content:
 
 SDK ma też gotowy „tool runner” (`client.beta.messages.tool_runner` +
 dekorator `@beta_tool`), który prowadzi pętlę za Ciebie. Warto najpierw
-napisać pętlę samemu — wtedy wiesz, co robi runner.
+napisać pętlę samodzielnie — wtedy wiesz, co robi runner.
 
 ## Ćwiczenia
 

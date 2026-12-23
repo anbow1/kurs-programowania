@@ -12,8 +12,8 @@ przedział ufności.
 
 ### Dlaczego zwykłe testy nie wystarczą
 
-Zmieniasz prompt, model albo sposób wyszukiwania w RAG. Trzy pytania, które
-sprawdziłeś ręcznie, wyglądają lepiej… a dziesięć innych po cichu się
+Zmieniasz prompt, model albo sposób wyszukiwania w RAG. Trzy pytania
+sprawdzone ręcznie wyglądają lepiej… a dziesięć innych po cichu się
 popsuło. Odpowiedzi modelu są też **niedeterministyczne** i mają wiele
 poprawnych form („430 zł”, „430,00 PLN”, „to będzie 430 złotych”). Dlatego:
 
@@ -86,6 +86,24 @@ promień = z · √(p(1−p)/n + z²/4n²) / (1 + z²/n)
 
 Jeśli przedziały dwóch wersji mocno się nakładają — różnica może być
 przypadkiem. Rozwiązanie: więcej przypadków (i uruchamianie kilka razy).
+
+Policz to i zobacz, jak przedział zwęża się wraz z liczbą przypadków:
+
+```python uruchom
+import math
+
+def wilson(s, n, z=1.96):
+    p = s / n
+    mianownik = 1 + z**2 / n
+    srodek = (p + z**2 / (2 * n)) / mianownik
+    promien = z * math.sqrt(p * (1 - p) / n + z**2 / (4 * n**2)) / mianownik
+    return round(srodek - promien, 3), round(srodek + promien, 3)
+
+for n in [20, 100, 500, 2000]:
+    print(n, wilson(0.85 * n, n))
+```
+
+<!-- pytanie {"pytanie": "Wersja A zdała 17 z 20 przypadków, wersja B 18 z 20. Co z tego wynika?", "odpowiedzi": ["B jest na pewno lepsza", "A jest lepsza", "Przy tak małej próbie to może być przypadek", "Obie są bezbłędne"], "poprawna": 2, "wyjasnienie": "Przedziały ufności prawie się pokrywają. Potrzeba więcej przypadków."} -->
 
 ### Pułapki
 
