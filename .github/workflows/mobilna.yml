@@ -61,6 +61,17 @@ jobs:
         working-directory: web
         run: CHROME_PATH="$(command -v google-chrome)" node test_e2e.mjs zrzuty
 
+      - name: Kurs w jednym pliku HTML, otwarty z dysku bez sieci
+        working-directory: web
+        run: |
+          node jeden/zbuduj.mjs
+          CHROME_PATH="$(command -v google-chrome)" node test_jeden.mjs zrzuty
+
+      - name: Firefox (strona i plik z dysku)
+        run: |
+          python -m pip install --quiet selenium
+          python web/test_firefox.py
+
       # Artefakty to dodatek: pełny limit miejsca na koncie nie może zatrzymać budowy APK.
       - uses: actions/upload-artifact@v4
         if: failure()
@@ -113,6 +124,7 @@ jobs:
           path: |
             android/out/kurs-programowania.apk
             kurs-web.zip
+            web/kurs-offline.html
           if-no-files-found: error
 
       - name: Paczka dla GitHub Pages
@@ -128,9 +140,9 @@ jobs:
           GH_TOKEN: ${{ github.token }}
         run: |
           gh release delete mobilna-latest --yes --cleanup-tag || true
-          gh release create mobilna-latest android/out/kurs-programowania.apk kurs-web.zip \
-            --title "Kurs programowania — wersja mobilna" \
-            --notes "Z ${GITHUB_SHA::7}, przebieg ${GITHUB_RUN_NUMBER}. APK: Android 8+ z aktualnym Chrome/WebView (zezwól na instalację z tego źródła). kurs-web.zip: aplikacja webowa do wgrania na dowolny serwer HTTPS." \
+          gh release create mobilna-latest android/out/kurs-programowania.apk kurs-web.zip web/kurs-offline.html \
+            --title "Kurs programowania — wersja offline i mobilna" \
+            --notes "Z ${GITHUB_SHA::7}, przebieg ${GITHUB_RUN_NUMBER}. kurs-offline.html: cały kurs w jednym pliku, pobierz i otwórz dwuklikiem, działa bez internetu. APK: Android 8+ z aktualnym Chrome/WebView (zezwól na instalację z tego źródła). kurs-web.zip: aplikacja webowa do wgrania na dowolny serwer HTTPS." \
             --target "$GITHUB_SHA"
 
   strona:

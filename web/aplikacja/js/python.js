@@ -1,6 +1,8 @@
 // Python (Pyodide) w osobnym wątku. Strona nie zamarza, a zapętlony kod
 // da się przerwać, kończąc cały wątek i startując nowy.
 
+import { nowyWatek } from "./pliki.js";
+
 // Kod, który działa dłużej, to prawie na pewno nieskończona pętla.
 const LIMIT_MS = Number(new URLSearchParams(location.search).get("limit_ms")) || 15000;
 const LIMIT_LADOWANIA_MS = 180000;
@@ -26,7 +28,7 @@ function ustawStatus(stan, tekst) {
 
 export function przygotuj() {
   if (gotowy) return gotowy;
-  watek = new Worker("worker.js");
+  watek = nowyWatek();
   watek.onmessage = ({ data }) => {
     const zadanie = oczekujace.get(data.id);
     if (!zadanie) return;

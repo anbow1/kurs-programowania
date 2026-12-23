@@ -7,6 +7,7 @@ venv/
 .env
 *.db
 web/dist/
+web/kurs-offline.html
 web/.pamiec/
 web/node_modules/
 web/zrzuty/

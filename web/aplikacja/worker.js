@@ -2,13 +2,16 @@
 /* global importScripts, loadPyodide */
 "use strict";
 
-importScripts("pyodide/pyodide.js");
+// Wersja w jednym pliku HTML podstawia własny adres (web/jeden/start_watku.js).
+const BAZA = self.KURS_BAZA ?? new URL("./", self.location).href;
+
+importScripts(`${BAZA}pyodide/pyodide.js`);
 
 let python = null;
 
 async function przygotuj() {
-  python = await loadPyodide({ indexURL: new URL("pyodide/", self.location).href });
-  const odpowiedz = await fetch("kurs.zip");
+  python = await loadPyodide({ indexURL: `${BAZA}pyodide/` });
+  const odpowiedz = await fetch(`${BAZA}kurs.zip`);
   if (!odpowiedz.ok) throw new Error(`nie udało się pobrać kursu (HTTP ${odpowiedz.status})`);
   python.unpackArchive(await odpowiedz.arrayBuffer(), "zip", { extractDir: "/kurs" });
   python.runPython(`

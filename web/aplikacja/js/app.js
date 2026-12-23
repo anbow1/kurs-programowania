@@ -1,5 +1,6 @@
 // Start aplikacji: wczytanie kursu, pasek górny i przełączanie ekranów po adresie (#/...).
 import { el, hasloLekcji, komunikat, svg } from "./pomoc.js";
+import { JEDEN_PLIK, wczytajKurs } from "./pliki.js";
 import { sluchajStatusu } from "./python.js";
 import * as stan from "./stan.js";
 import { ekranLekcji } from "./widoki/lekcja.js";
@@ -53,7 +54,7 @@ function pokazEkran() {
 
 function trybOffline() {
   // W APK pliki są w samej aplikacji, więc pamięć offline service workera nie jest potrzebna.
-  if (!("serviceWorker" in navigator) || location.hostname === "appassets.androidplatform.net") return;
+  if (JEDEN_PLIK || !("serviceWorker" in navigator) || location.hostname === "appassets.androidplatform.net") return;
   const juzKontrolowana = Boolean(navigator.serviceWorker.controller);
   navigator.serviceWorker.register("sw.js").catch((blad) => console.warn("Tryb offline niedostępny:", blad));
   navigator.serviceWorker.addEventListener("controllerchange", () => {
@@ -63,9 +64,7 @@ function trybOffline() {
 
 async function start() {
   try {
-    const odpowiedz = await fetch("kurs.json");
-    if (!odpowiedz.ok) throw new Error(`HTTP ${odpowiedz.status}`);
-    kurs = await odpowiedz.json();
+    kurs = await wczytajKurs();
   } catch (blad) {
     korzen.replaceChildren(el("p", { klasa: "ladowanie" }, `Nie udało się wczytać kursu: ${blad.message}`));
     return;

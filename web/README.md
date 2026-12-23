@@ -22,9 +22,10 @@ Potrzebny jest katalog plików pod adresem HTTPS. Gotową paczkę `kurs-web.zip`
 | Netlify, Cloudflare Pages i podobne | wgraj rozpakowany katalog przez stronę usługi |
 | GitHub Pages | robi to samo CI po każdym pushu na `main`; raz trzeba wybrać Settings → Pages → Source: **GitHub Actions** |
 | serwer szkoły | skopiuj pliki; serwer musi podawać `.wasm` jako `application/wasm` i `.js` jako JavaScript |
-| jedna sala, bez internetu | na każdym komputerze `python -m http.server -d dist 8000` i `http://localhost:8000` |
+| sala bez internetu, pendrive | skopiuj `kurs-offline.html` z wydania na dysk każdego komputera i otwórz dwuklikiem |
 
-Otwarcie `index.html` z dysku (adres `file://`) nie zadziała: przeglądarki blokują wtedy moduły i wątki.
+Otwarcie `index.html` z dysku (adres `file://`) nie zadziała: przeglądarki blokują wtedy moduły i wątki. Do tego
+służy `kurs-offline.html`.
 Przez zwykłe `http://` z innego komputera kurs działa, ale bez trybu offline, który wymaga HTTPS.
 
 **Telefon**: ten sam adres, potem „Dodaj do ekranu głównego”. Na Androida jest też APK w tym samym wydaniu
@@ -39,6 +40,9 @@ node web/test_pyodide.mjs                 # rozwiązania, szkielety i przykłady
 cd web && npm ci
 node --test test_powloka.mjs              # symulator terminala i gita
 CHROME_PATH=/sciezka/do/chrome node test_e2e.mjs zrzuty   # przeglądarka: komputer i telefon
+node jeden/zbuduj.mjs                     # → kurs-offline.html: cały kurs w jednym pliku (~20 MB)
+CHROME_PATH=/sciezka/do/chrome node test_jeden.mjs        # ten plik, z dysku i bez sieci
+python test_firefox.py                    # Firefox: strona i plik (pip install selenium)
 npm run edytor                            # po zmianie edytor/wejscie.js: odbuduj vendor/edytor.js
 bash ../android/zbuduj-apk.sh             # APK (JDK 17, Gradle, Android SDK)
 ```
@@ -52,5 +56,7 @@ bash ../android/zbuduj-apk.sh             # APK (JDK 17, Gradle, Android SDK)
 | `aplikacja/js/widoki/` | mapa kursu, teoria, ćwiczenia, quiz, piaskownica |
 | `aplikacja/js/widzety/` | symulatory i rysunki; `powloka.js` to terminal i git bez DOM |
 | `aplikacja/js/python.js`, `worker.js` | Pyodide w osobnym wątku, limity czasu |
+| `aplikacja/js/pliki.js` | skąd aplikacja bierze pliki; `jeden/pliki.js` zastępuje go w wersji jednoplikowej |
+| `jeden/zbuduj.mjs` | składa `kurs-offline.html`: JS, style, czcionki, Python i lekcje w środku |
 | `aplikacja/js/stan.js` | postęp w `localStorage`, punkty, przeniesienie danych ze starej wersji |
 | `aplikacja/sw.js` | service worker: tryb offline i aktualizacje |

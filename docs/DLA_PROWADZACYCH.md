@@ -7,6 +7,9 @@ i prawdopodobieństwa) i **zero** doświadczenia z programowaniem.
 
 - **Sprzęt**: komputer z aktualnym Chrome, Edge, Firefoksem lub Safari. Pierwsze otwarcie pobiera
   ok. 12 MB, lekcja z pandas dodatkowo kilka. Potem strona działa offline.
+- **Bez internetu**: pobierz `kurs-offline.html` (odnośnik na dole strony startowej) i skopiuj na dysk każdego
+  komputera. Otwiera się dwuklikiem. Postęp jest osobny dla strony i dla pliku; przenosi go eksport i import.
+  Nie zmieniaj nazwy ani miejsca pliku w trakcie kursu, bo część przeglądarek zapisuje postęp dla konkretnego pliku.
 - **Klawiatura**: programowanie na telefonie jest możliwe, ale męczące. Telefon zostawcie na teorię i quizy.
 - **Postęp** zapisuje się w przeglądarce na danym komputerze. Na wspólnych komputerach niech każda
   osoba używa własnego profilu przeglądarki albo na koniec zajęć kliknie „Eksportuj postęp”, a na początku

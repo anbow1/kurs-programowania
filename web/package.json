@@ -4,6 +4,7 @@
   "description": "Edytor kodu i testy aplikacji kursu (Pyodide pod Node, Playwright).",
   "scripts": {
     "edytor": "esbuild edytor/wejscie.js --bundle --minify --format=esm --target=es2020 --legal-comments=none --outfile=aplikacja/vendor/edytor.js",
+    "jeden": "node jeden/zbuduj.mjs",
     "test:pyodide": "node test_pyodide.mjs",
     "test:e2e": "node test_e2e.mjs"
   },

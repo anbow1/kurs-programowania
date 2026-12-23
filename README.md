@@ -11,6 +11,8 @@ Uczniowie potrzebują tylko adresu strony. Python działa w samej przeglądarce,
 i bez kont, a po pierwszym otwarciu także bez internetu.
 
 - **Otwórz kurs**: <https://anbow1.github.io/kurs-programowania/>
+- **Bez internetu**: pobierz [kurs-offline.html](https://github.com/anbow1/kurs-programowania/releases/download/mobilna-latest/kurs-offline.html)
+  (20 MB) i otwórz dwuklikiem. Cały kurs razem z Pythonem jest w tym jednym pliku.
 - **Postaw własną kopię**: rozpakuj `kurs-web.zip` z wydania **mobilna-latest** na dowolnym serwerze HTTPS
   (krok po kroku: [web/README.md](web/README.md)).
 - **Wypróbuj u siebie**: `python web/zbuduj.py`, potem `python -m http.server -d web/dist 8000` i otwórz

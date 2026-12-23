@@ -1,4 +1,5 @@
 // Strona główna: spirala z suwakiem i mapa kursu, w której każda część leży na wykresie funkcji.
+import { JEDEN_PLIK } from "../pliki.js";
 import { el, hasloLekcji, komunikat, krotkiTytul, odmien, pobierzPlik, svg } from "../pomoc.js";
 import * as stan from "../stan.js";
 
@@ -9,6 +10,7 @@ const FUNKCJE = {
   logistyczna: { wzor: "y = 1 / (1 + e^-x)", f: (t) => 0.14 + 0.7 / (1 + Math.exp(-9 * (t - 0.5))) },
   wykladnicza: { wzor: "y = e^x", f: (t) => 0.1 + 0.72 * (Math.exp(2.6 * t) - 1) / (Math.exp(2.6) - 1) },
 };
+const PLIK_OFFLINE = "https://github.com/anbow1/kurs-programowania/releases/download/mobilna-latest/kurs-offline.html";
 const W = 1160;
 const H = 300;
 
@@ -35,7 +37,10 @@ export function ekranStartowy(kurs) {
     el("footer", { klasa: "stopka" },
       el("p", {}, "Postęp i kod zapisują się tylko w tej przeglądarce. Na inny komputer przeniesiesz je plikiem."),
       el("button", { klasa: "maly", naClick: eksportuj }, "Eksportuj postęp"),
-      el("button", { klasa: "maly", naClick: importuj }, "Importuj postęp")));
+      el("button", { klasa: "maly", naClick: importuj }, "Importuj postęp"),
+      // Pobieranie ma sens tylko ze strony WWW: ani w samym pliku offline, ani w aplikacji na Androida.
+      JEDEN_PLIK || location.hostname === "appassets.androidplatform.net" ? null
+        : el("a", { klasa: "przycisk maly", href: PLIK_OFFLINE }, "Pobierz kurs na dysk (20 MB)")));
 }
 
 /** Ten sam program co w Pythonie, policzony od razu w JavaScripcie, żeby suwak działał bez czekania. */
