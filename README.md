@@ -10,7 +10,8 @@ do uruchomienia, symulatory i quizy.
 Uczniowie potrzebują tylko adresu strony. Python działa w samej przeglądarce, bez instalowania
 i bez kont, a po pierwszym otwarciu także bez internetu.
 
-- **Postaw stronę**: rozpakuj `kurs-web.zip` z wydania **mobilna-latest** na dowolnym serwerze HTTPS
+- **Otwórz kurs**: <https://anbow1.github.io/kurs-programowania/>
+- **Postaw własną kopię**: rozpakuj `kurs-web.zip` z wydania **mobilna-latest** na dowolnym serwerze HTTPS
   (krok po kroku: [web/README.md](web/README.md)).
 - **Wypróbuj u siebie**: `python web/zbuduj.py`, potem `python -m http.server -d web/dist 8000` i otwórz
   <http://localhost:8000>.

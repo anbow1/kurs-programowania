@@ -20,7 +20,7 @@ Potrzebny jest katalog plików pod adresem HTTPS. Gotową paczkę `kurs-web.zip`
 | Gdzie | Jak |
 |---|---|
 | Netlify, Cloudflare Pages i podobne | wgraj rozpakowany katalog przez stronę usługi |
-| GitHub Pages | działa z publicznego repozytorium albo na płatnym planie |
+| GitHub Pages | robi to samo CI po każdym pushu na `main`; raz trzeba wybrać Settings → Pages → Source: **GitHub Actions** |
 | serwer szkoły | skopiuj pliki; serwer musi podawać `.wasm` jako `application/wasm` i `.js` jako JavaScript |
 | jedna sala, bez internetu | na każdym komputerze `python -m http.server -d dist 8000` i `http://localhost:8000` |
 

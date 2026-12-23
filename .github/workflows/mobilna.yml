@@ -1,6 +1,7 @@
 # Aplikacja webowa: buduje ją (PWA z Pyodide), sprawdza cały kurs w Pyodide
 # i w przeglądarce w rozmiarze komputera i telefonu, składa APK na Androida. Na main publikuje wydanie
-# "mobilna-latest" z plikiem kurs-programowania.apk i spakowaną aplikacją webową.
+# "mobilna-latest" z plikiem kurs-programowania.apk i spakowaną aplikacją webową, a samą aplikację wystawia
+# na GitHub Pages (raz trzeba wybrać: Settings → Pages → Source: GitHub Actions).
 #
 # Stały podpis APK (aktualizacje instalują się jedna na drugiej): sekrety
 # ANDROID_KEYSTORE_BASE64, ANDROID_KEYSTORE_PASSWORD, ANDROID_KEY_ALIAS, ANDROID_KEY_PASSWORD.
@@ -13,7 +14,7 @@ on:
   workflow_dispatch:
 
 permissions:
-  contents: write
+  contents: read
 
 concurrency:
   group: mobilna-${{ github.ref }}
@@ -22,6 +23,8 @@ concurrency:
 jobs:
   zbuduj:
     runs-on: ubuntu-latest
+    permissions:
+      contents: write # wydanie mobilna-latest
     timeout-minutes: 30
     steps:
       - uses: actions/checkout@v4
@@ -112,6 +115,13 @@ jobs:
             kurs-web.zip
           if-no-files-found: error
 
+      - name: Paczka dla GitHub Pages
+        if: github.ref == 'refs/heads/main'
+        uses: actions/upload-pages-artifact@v3
+        with:
+          path: web/dist
+          retention-days: 1
+
       - name: Wydanie mobilna-latest
         if: github.ref == 'refs/heads/main'
         env:
@@ -122,3 +132,18 @@ jobs:
             --title "Kurs programowania — wersja mobilna" \
             --notes "Z ${GITHUB_SHA::7}, przebieg ${GITHUB_RUN_NUMBER}. APK: Android 8+ z aktualnym Chrome/WebView (zezwól na instalację z tego źródła). kurs-web.zip: aplikacja webowa do wgrania na dowolny serwer HTTPS." \
             --target "$GITHUB_SHA"
+
+  strona:
+    if: github.ref == 'refs/heads/main'
+    needs: zbuduj
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      pages: write
+      id-token: write
+    environment:
+      name: github-pages
+      url: ${{ steps.publikacja.outputs.page_url }}
+    steps:
+      - id: publikacja
+        uses: actions/deploy-pages@v4
