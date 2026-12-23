@@ -4,6 +4,10 @@ Cel: rozumiesz obraz, kontener, warstwy i wolumeny; piszesz dobry
 Dockerfile, uruchamiasz aplikację w kontenerze i składasz kilka usług
 w Docker Compose.
 
+„U mnie działa” — to najsłynniejsza wymówka w informatyce. **Docker** pakuje program razem z całym
+otoczeniem, więc działa tak samo na każdym komputerze. Jest też piaskownicą, w której można
+bezpiecznie puścić cudzy kod albo agenta.
+
 > Potrzebujesz Dockera: na Windows **Docker Desktop** (z WSL 2), na Linuksie
 > pakiet Docker Engine. Sprawdzenie: `docker run --rm hello-world`.
 > Ćwiczenia w Pythonie działają bez Dockera.
@@ -130,12 +134,12 @@ zobacz instrukcję w głównym README.
 
 ## Ćwiczenia
 
-1. `wygeneruj_dockerfile(wersja_pythona, plik_startowy, port)` — dobre praktyki w szablonie.
-2. `instrukcje_dockerfile(tekst)` — parsowanie z kontynuacją linii `\`.
-3. `sprawdz_dockerfile(tekst)` — własny „linter” wykrywający typowe błędy.
-4. `zbuduj_komende_run(...)` — lista argumentów dla `docker run`.
-5. `parsuj_docker_ps(tekst)` — wynik `docker ps --format "{{json .}}"`.
-6. `podstaw_zmienne(tekst, zmienne)` — podstawianie `${X}` i `${X:-domyślna}` jak Compose.
+1. ★ `wygeneruj_dockerfile(wersja_pythona, plik_startowy, port)` — dobre praktyki w szablonie.
+2. ★★★ `instrukcje_dockerfile(tekst)` — parsowanie z kontynuacją linii `\`.
+3. ★★★ `sprawdz_dockerfile(tekst)` — własny „linter” wykrywający typowe błędy.
+4. ★★ `zbuduj_komende_run(...)` — lista argumentów dla `docker run`.
+5. ★★ `parsuj_docker_ps(tekst)` — wynik `docker ps --format "{{json .}}"`.
+6. ★★ `podstaw_zmienne(tekst, zmienne)` — podstawianie `${X}` i `${X:-domyślna}` jak Compose.
 
 ## Podpowiedzi
 

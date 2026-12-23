@@ -3,6 +3,10 @@
 Cel: swobodnie poruszasz się w terminalu (PowerShell i bash) i piszesz własne
 narzędzie CLI w Pythonie: argumenty, wejście/wyjście, kody wyjścia.
 
+Zanim powstały okienka i ikony, komputerem sterowało się, wpisując polecenia. Programiści robią to do dziś,
+bo polecenie można zapisać, powtórzyć i połączyć z innym. Z terminala korzystają też agenci AI,
+więc warto rozumieć, co robią.
+
 ## Teoria
 
 ### Terminal w 5 minut
@@ -104,14 +108,47 @@ ANTHROPIC_API_KEY=sk-ant-...
 export BAZA_URL="sqlite:///dane.db"
 ```
 
+### Szukanie wzorców: wyrażenia regularne
+
+„Znajdź wszystkie numery telefonów” to nie jest szukanie konkretnego tekstu, tylko **wzorca**. Do tego służą
+wyrażenia regularne (moduł `re`). Przydadzą się w kilku następnych lekcjach.
+
+| Zapis | Znaczenie |
+|---|---|
+| `\d`, `\w`, `\s` | cyfra; litera, cyfra lub `_`; biały znak |
+| `[abc]`, `[^abc]` | jeden ze znaków; każdy oprócz nich |
+| `+`, `*`, `?` | jeden lub więcej; zero lub więcej; zero lub jeden |
+| `{3}` | dokładnie trzy razy |
+| `( )` | grupa: fragment, który chcesz wyciągnąć |
+| `^`, `$` | początek; koniec tekstu |
+
+```python uruchom
+import re
+
+tekst = "Ala: 601-234-567, Olek: 512-000-111"
+re.findall(r"\d{3}-\d{3}-\d{3}", tekst)
+re.findall(r"(\w+): (\d{3})", tekst)
+re.sub(r"\d", "*", tekst)
+re.match(r"(\w+):", tekst).group(1)
+```
+
+Litera `r` przed cudzysłowem oznacza „surowy” tekst: ukośniki zostają takie, jak je wpiszesz. W terminalu
+to samo robi `grep`.
+
+### Wypróbuj bezpiecznie
+
+Poniżej jest symulator terminala z małym dyskiem na niby. Wykonaj kolejne zadania:
+
+<!-- widzet: terminal -->
+
 ## Ćwiczenia
 
-1. `policz(tekst)` — jak uniksowe `wc`: linie, słowa, znaki.
-2. `zbuduj_parser()` — argparse dla narzędzia `licznik`.
-3. `main(...)` — całe narzędzie: pliki albo stdin, kody wyjścia, stderr.
+1. ★ `policz(tekst)` — jak uniksowe `wc`: linie, słowa, znaki.
+2. ★★ `zbuduj_parser()` — argparse dla narzędzia `licznik`.
+3. ★★★ `main(...)` — całe narzędzie: pliki albo stdin, kody wyjścia, stderr.
    Wypróbuj: `python cwiczenia.py README.md -l` (w katalogu lekcji).
-4. `parsuj_env(tekst)` — wczytanie pliku `.env`.
-5. `uruchom(komenda)` — subprocess, kod wyjścia i stdout.
+4. ★★ `parsuj_env(tekst)` — wczytanie pliku `.env`.
+5. ★★ `uruchom(komenda)` — subprocess, kod wyjścia i stdout.
 
 ## Podpowiedzi
 

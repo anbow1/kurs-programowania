@@ -1,5 +1,5 @@
 # ROZWIĄZANIA: to plik z rozwiązaniami wzorcowymi. Zajrzyj dopiero po własnej próbie!
-"""Lekcja 06 — Podstawy Pythona."""
+"""Lekcja 06 — klasy, wyjątki i powtórka."""
 
 
 # Ćwiczenie 1

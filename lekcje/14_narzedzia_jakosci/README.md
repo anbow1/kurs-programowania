@@ -5,6 +5,10 @@ Cel: pracujesz jak w dzisiejszych zespołach — projekt w `uv`, testy w
 `pre-commit` przed każdym commitem i CI na GitHubie. Do tego wiesz, jak
 sprawdzić, czy **testy naprawdę coś sprawdzają**.
 
+Dowód matematyczny można sprawdzić linijka po linijce. Program ma ich tysiące i zmienia się co tydzień,
+więc sprawdzanie trzeba zautomatyzować. Ta lekcja pokazuje narzędzia, które pilnują jakości
+za Ciebie i które są podstawą pracy z agentami AI.
+
 ## Teoria
 
 ### Po co to wszystko?
@@ -168,12 +172,12 @@ narzędzie to złapie.
 
 ## Ćwiczenia
 
-1. `sprawdz_cene_z_rabatem(funkcja)` — napisz testy, które zabiją 6 mutantów.
-2. `parsuj_ruff(tekst)` — wynik ruff w formacie concise, także ścieżki z Windows.
-3. `podsumuj(uwagi)` — najczęstsze kody.
-4. `parsuj_pytest(linia)` — linia podsumowania pytest → liczby.
-5. `zakresy(linie)` i `procent_pokrycia(...)` — jak raport pokrycia.
-6. `zmierz(funkcja, powtorzenia, zegar)` — mediana czasu.
+1. ★★★ `sprawdz_cene_z_rabatem(funkcja)` — napisz testy, które zabiją 6 mutantów.
+2. ★★ `parsuj_ruff(tekst)` — wynik ruff w formacie concise, także ścieżki z Windows.
+3. ★ `podsumuj(uwagi)` — najczęstsze kody.
+4. ★★ `parsuj_pytest(linia)` — linia podsumowania pytest → liczby.
+5. ★★★ `zakresy(linie)` i `procent_pokrycia(...)` — jak raport pokrycia.
+6. ★★ `zmierz(funkcja, powtorzenia, zegar)` — mediana czasu.
 
 ## Podpowiedzi
 

@@ -3,6 +3,9 @@
 Cel: rozumiesz zapytanie i odpowiedź HTTP, rozmawiasz z API z terminala i
 z Pythona, obsługujesz błędy, limity (429), ponowienia i paginację.
 
+Aplikacja pogodowa nie ma w środku pogody. Pyta o nią inny komputer. **API** to umowa mówiąca,
+jak pytać i co się dostanie w odpowiedzi. W ten sam sposób programy korzystają z modeli AI.
+
 ## Teoria
 
 ### Zapytanie i odpowiedź
@@ -109,18 +112,19 @@ Tak też są zbudowane ćwiczenia.
 
 ## Ćwiczenia
 
-1. `zbuduj_url(baza, sciezka, parametry)`.
-2. `naglowki(token)`.
-3. `obsluz_odpowiedz(status, tekst)` — JSON albo właściwy wyjątek.
-4. `czy_ponowic(status)` i `opoznienie(proba)`.
-5. `pobierz_z_ponowieniami(wyslij, max_prob, spij)`.
-6. `pobierz_wszystkie_strony(pobierz_strone)`.
+1. ★ `zbuduj_url(baza, sciezka, parametry)`.
+2. ★ `naglowki(token)`.
+3. ★★ `obsluz_odpowiedz(status, tekst)` — JSON albo właściwy wyjątek.
+4. ★★ `czy_ponowic(status)` i `opoznienie(proba)`.
+5. ★★★ `pobierz_z_ponowieniami(wyslij, max_prob, spij)`.
+6. ★★★ `pobierz_wszystkie_strony(pobierz_strone)`.
 
 Bonus: `python przyklad_http.py` — prawdziwe zapytanie do API GitHuba (potrzebny internet).
 
 ## Podpowiedzi
 
 - **cw1**: `urllib.parse.urlencode(...)` na słowniku bez wartości `None`; sklej `baza.rstrip("/") + "/" + sciezka.lstrip("/")`.
+- **cw2**: zacznij od słownika z dwoma stałymi nagłówkami, a `Authorization` dodaj w `if token:`. Pusty tekst i `None` liczą się jako fałsz.
 - **cw3**: kolejność: `204` → `None`; `200–299` → `json.loads`; `400–499` → `BladKlienta`; `>= 500` → `BladSerwera`. Komunikat z pola `"error"`, gdy body to JSON z takim polem — w przeciwnym razie surowy tekst.
 - **cw4**: `min(maks, baza * 2 ** proba)`.
 - **cw5**: `for proba in range(max_prob):` — jeśli status nadaje się do ponowienia i to nie ostatnia próba: `spij(opoznienie(proba))` i `continue`. Na końcu `return obsluz_odpowiedz(status, tekst)`. `ConnectionError` z `wyslij()` traktuj jak status do ponowienia; po ostatniej próbie rzuć go dalej.

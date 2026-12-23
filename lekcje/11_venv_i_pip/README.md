@@ -3,6 +3,10 @@
 Cel: każdy projekt ma własne, odtwarzalne zależności — i wiesz, który Python
 właśnie uruchamiasz.
 
+Do tej pory wystarczała przeglądarka. Gdy zaczniesz pisać własne projekty na komputerze, szybko
+użyjesz bibliotek napisanych przez innych. Ta lekcja pokazuje, jak je instalować, żeby
+projekty sobie nawzajem nie przeszkadzały.
+
 ## Teoria
 
 ### Problem
@@ -103,17 +107,19 @@ powinno wypisać `True`.
 
 ## Ćwiczenia
 
-1. `czy_w_venv(prefix, base_prefix)`.
-2. `sciezka_pythona(katalog_venv, system)` — `Scripts\python.exe` vs `bin/python`.
-3. `komenda_aktywacji(powloka)` — PowerShell, cmd, bash.
-4. `normalizuj_nazwe(nazwa)` — PEP 503.
-5. `parsuj_requirements(tekst)` — nazwa → specyfikator.
-6. `porownaj_wersje(a, b)` — -1 / 0 / 1.
-7. `spelnia_warunek(wersja, warunek)` — np. `">=2.0,<3"`.
+1. ★ `czy_w_venv(prefix, base_prefix)`.
+2. ★ `sciezka_pythona(katalog_venv, system)` — `Scripts\python.exe` vs `bin/python`.
+3. ★ `komenda_aktywacji(powloka)` — PowerShell, cmd, bash.
+4. ★★ `normalizuj_nazwe(nazwa)` — PEP 503.
+5. ★★★ `parsuj_requirements(tekst)` — nazwa → specyfikator.
+6. ★★★ `porownaj_wersje(a, b)` — -1 / 0 / 1.
+7. ★★★ `spelnia_warunek(wersja, warunek)` — np. `">=2.0,<3"`.
 
 ## Podpowiedzi
 
+- **cw1**: porównaj oba argumenty operatorem `!=`: w venv te katalogi są różne.
 - **cw2**: `pathlib.PureWindowsPath` i `PurePosixPath` budują ścieżki dla danego systemu niezależnie od tego, na czym działasz.
+- **cw3**: słownik `{"powershell": ..., "bash": ...}`. Gdy powłoki nie ma w słowniku, zgłoś `ValueError`. Ukośniki w ścieżkach Windows zapisz w surowym napisie: `r".venv\Scripts\Activate.ps1"`.
 - **cw4**: `re.sub(r"[-_.]+", "-", nazwa).lower()`.
 - **cw5**: kolejno: utnij komentarz (`linia.split("#")[0]`), utnij znacznik (`split(";")[0]`), `strip()`, pomiń puste i zaczynające się od `-`. Nazwa kończy się na pierwszym znaku spoza `[A-Za-z0-9._-]`; extra `[...]` wyrzuć.
 - **cw6**: zamień wersje na listy intów, dopełnij krótszą zerami (`1.0` == `1.0.0`) i porównaj listy — Python porównuje listy element po elemencie.

@@ -4,6 +4,9 @@ Cel: budujesz od zera cały potok RAG — dzielenie dokumentów, indeks
 wektorowy, wyszukiwanie, prompt z cytowaniami, sprawdzanie cytowań i
 ocenę jakości wyszukiwania.
 
+Model językowy nie czytał regulaminu Twojej szkoły ani notatek z fizyki. **RAG** to sposób, żeby
+przed odpowiedzią podsunąć mu właściwe fragmenty. To jak egzamin z otwartą książką zamiast z pamięci.
+
 ## Teoria
 
 ### Po co RAG?
@@ -80,13 +83,13 @@ Mierz osobno dwie rzeczy:
 W `cwiczenia.py` są gotowe funkcje pomocnicze z lekcji 17 (`tokenizuj`,
 `embedding_haszujacy`, `cosinus`). Twoje zadania:
 
-1. `podziel_na_fragmenty(tekst, rozmiar, zakladka)`.
-2. `zbuduj_indeks(dokumenty, rozmiar, zakladka)`.
-3. `wyszukaj(indeks, pytanie, k, prog)`.
-4. `zbuduj_prompt(pytanie, trafienia)`.
-5. `sprawdz_cytowania(odpowiedz, liczba_zrodel)`.
-6. `recall_at_k(wyniki, oczekiwane, k)`.
-7. `odpowiedz_rag(pytanie, indeks, model)` — całość.
+1. ★★ `podziel_na_fragmenty(tekst, rozmiar, zakladka)`.
+2. ★★ `zbuduj_indeks(dokumenty, rozmiar, zakladka)`.
+3. ★★ `wyszukaj(indeks, pytanie, k, prog)`.
+4. ★★★ `zbuduj_prompt(pytanie, trafienia)`.
+5. ★★ `sprawdz_cytowania(odpowiedz, liczba_zrodel)`.
+6. ★ `recall_at_k(wyniki, oczekiwane, k)`.
+7. ★★★ `odpowiedz_rag(pytanie, indeks, model)` — całość.
 
 Potem uruchom demo na plikach z `dokumenty/`:
 `python demo_rag.py "Ile kosztuje dostawa?"`
@@ -104,4 +107,5 @@ takie pytania dużo lepiej.
 - **cw3**: policz `cosinus` z wektorem pytania, odrzuć poniżej progu, posortuj malejąco (stabilnie!), weź `[:k]`.
 - **cw4**: zbuduj listę linii i połącz `"\n".join(...)`. Numeracja źródeł od 1.
 - **cw5**: `re.findall(r"\[(\d+)\]", odpowiedz)`; zamień na int, usuń duplikaty (`set`), posortuj.
+- **cw6**: policz pary, w których `oczekiwane[i]` jest w `wyniki[i][:k]`, i podziel przez liczbę pytań.
 - **cw7**: `trafienia = wyszukaj(...)`; pusto → zwróć `BRAK_ODPOWIEDZI` bez wołania modelu. Inaczej `model(zbuduj_prompt(...))`, a jeśli odpowiedź cytuje nieistniejące źródła — dopisz ostrzeżenie.

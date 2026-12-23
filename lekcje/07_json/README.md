@@ -3,6 +3,10 @@
 Cel: czytasz i piszesz JSON bez zgadywania, wiesz, jak mapuje się na typy
 Pythona, i bezpiecznie wyciągasz dane z głęboko zagnieżdżonych odpowiedzi API.
 
+Gdy jeden program chce przekazać dane drugiemu (strona serwerowi, gra tabeli wyników, model AI
+Twojemu kodowi), potrzebują wspólnego zapisu. Prawie zawsze jest nim **JSON**. Dobra wiadomość:
+wygląda niemal jak listy i słowniki, które już znasz.
+
 ## Teoria
 
 ### Składnia
@@ -40,7 +44,7 @@ Czego JSON **nie ma**: dat, zbiorów, krotek (zamieniają się w listy), bajtów
 
 ### Moduł json
 
-```python
+```python uruchom
 import json
 
 dane = json.loads('{"a": [1, 2]}')          # tekst → Python (s = string)
@@ -56,7 +60,7 @@ dane = json.loads(Path("dane.json").read_text(encoding="utf-8"))
 - `indent=2` — czytelnie dla człowieka; bez niego — zwięźle dla maszyny.
 - `default=funkcja` — co zrobić z typem, którego json nie zna:
 
-```python
+```python uruchom
 from datetime import date
 
 def na_json(obiekt):
@@ -97,12 +101,12 @@ można dopisywać i czytać strumieniowo, linia po linii.
 
 ## Ćwiczenia
 
-1. `wczytaj_json(tekst)` — z czytelnym błędem (linia, kolumna).
-2. `do_json(obiekt)` — ładnie, z polskimi znakami, datami i zbiorami.
-3. `pobierz(dane, sciezka, domyslna)` — `"uzytkownicy.0.adres.miasto"`.
-4. `waliduj(obiekt, schemat)` — lista błędów (z pułapką bool/int).
-5. `zapisz_jsonl` / `wczytaj_jsonl` — pliki JSON Lines.
-6. `splaszcz(dane)` — `{"a": {"b": 1}}` → `{"a.b": 1}`.
+1. ★ `wczytaj_json(tekst)` — z czytelnym błędem (linia, kolumna).
+2. ★★ `do_json(obiekt)` — ładnie, z polskimi znakami, datami i zbiorami.
+3. ★★ `pobierz(dane, sciezka, domyslna)` — `"uzytkownicy.0.adres.miasto"`.
+4. ★★★ `waliduj(obiekt, schemat)` — lista błędów (z pułapką bool/int).
+5. ★★ `zapisz_jsonl` / `wczytaj_jsonl` — pliki JSON Lines.
+6. ★★★ `splaszcz(dane)` — `{"a": {"b": 1}}` → `{"a.b": 1}`.
 
 ## Podpowiedzi
 

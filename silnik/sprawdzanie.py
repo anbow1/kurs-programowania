@@ -8,6 +8,7 @@ from dataclasses import dataclass, field
 from pathlib import Path
 from types import TracebackType
 
+from silnik.bledy import wyjasnij
 from silnik.lekcje import Lekcja
 
 OK = "ok"
@@ -27,6 +28,7 @@ class WynikTestu:
     opis: str
     status: str
     komunikat: str = ""
+    wyjasnienie: str = ""
 
 
 @dataclass
@@ -93,7 +95,7 @@ class _Zbieracz(unittest.TestResult):
 
     def addFailure(self, test: unittest.TestCase, err: _InfoWyjatku) -> None:  # type: ignore[override]  # stdlib types err loosely
         super().addFailure(test, err)
-        self._dodaj(test, BLAD, _opisz_wyjatek(err, self.katalog_lekcji))
+        self._dodaj(test, BLAD, _opisz_wyjatek(err, self.katalog_lekcji), wyjasnij(err[1]))
 
     def addError(self, test: unittest.TestCase, err: _InfoWyjatku) -> None:  # type: ignore[override]  # stdlib types err loosely
         super().addError(test, err)
@@ -101,12 +103,12 @@ class _Zbieracz(unittest.TestResult):
         if issubclass(typ_wyjatku, NotImplementedError):
             self._dodaj(test, DO_ZROBIENIA, "funkcja jeszcze nie napisana")
         else:
-            self._dodaj(test, BLAD, _opisz_wyjatek(err, self.katalog_lekcji))
+            self._dodaj(test, BLAD, _opisz_wyjatek(err, self.katalog_lekcji), wyjasnij(err[1]))
 
-    def _dodaj(self, test: unittest.TestCase, status: str, komunikat: str = "") -> None:
+    def _dodaj(self, test: unittest.TestCase, status: str, komunikat: str = "", wyjasnienie: str = "") -> None:
         nazwa = test.id().split(".")[-1]
         opis = test.shortDescription() or nazwa.removeprefix("test_").replace("_", " ")
-        self.wyniki.append(WynikTestu(nazwa, opis, status, komunikat))
+        self.wyniki.append(WynikTestu(nazwa, opis, status, komunikat, wyjasnienie))
 
 
 def _opisz_wyjatek(err: _InfoWyjatku, katalog_lekcji: Path) -> str:

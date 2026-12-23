@@ -8,10 +8,10 @@ from pathlib import Path
 
 from silnik import postep, quiz
 from silnik.generator import oczekiwane_cwiczenia, wygeneruj_cwiczenia
-from silnik.lekcje import Lekcja, sekcja_readme, wszystkie_lekcje, znajdz_lekcje
+from silnik.lekcje import Lekcja, program, sekcja_readme, wszystkie_lekcje, znajdz_lekcje
 from silnik.sprawdzanie import BLAD, DO_ZROBIENIA, OK, POMINIETY, sprawdz_lekcje
 
-LICZBA_LEKCJI = 16
+LICZBA_LEKCJI = 24
 
 
 class TestStrukturyKursu(unittest.TestCase):
@@ -33,6 +33,11 @@ class TestStrukturyKursu(unittest.TestCase):
         for lekcja in wszystkie_lekcje():
             pytania = quiz.wczytaj_pytania(lekcja.quiz)
             self.assertGreaterEqual(len(pytania), 4, lekcja.katalog.name)
+
+    def test_program_obejmuje_kazda_lekcje_dokladnie_raz(self) -> None:
+        kody = [kod for czesc in program()["czesci"] for kod in czesc["lekcje"]]
+        self.assertEqual(kody, [lekcja.kod for lekcja in wszystkie_lekcje()])
+        self.assertEqual(sorted(program()["minuty"]), kody)
 
     def test_cwiczenia_sa_aktualne_wzgledem_rozwiazan(self) -> None:
         for lekcja in wszystkie_lekcje():
@@ -62,12 +67,12 @@ class TestWyszukiwaniaLekcji(unittest.TestCase):
         self.assertEqual(znajdz_lekcje("3").numer, 3)
         self.assertEqual(znajdz_lekcje("03").numer, 3)
         self.assertEqual(znajdz_lekcje("sql").slug, "sql")
-        self.assertEqual(znajdz_lekcje(" MCP ").numer, 13)
+        self.assertEqual(znajdz_lekcje(" MCP ").numer, 21)
 
     def test_nieznana_lekcja_podaje_dostepne(self) -> None:
         with self.assertRaises(LookupError) as kontekst:
             znajdz_lekcje("999")
-        self.assertIn("01 (python_podstawy)", str(kontekst.exception))
+        self.assertIn("01 (pierwsze_kroki)", str(kontekst.exception))
 
 
 class TestGeneratora(unittest.TestCase):
@@ -137,6 +142,7 @@ class TestSprawdzaniaStatusow(unittest.TestCase):
         opisy = {test.nazwa: test for test in wynik.testy}
         self.assertEqual(opisy["test_a"].opis, "a: dobra")
         self.assertIn("2 != 1", opisy["test_b"].komunikat)
+        self.assertEqual(opisy["test_b"].wyjasnienie, "Wyszło: 2. Powinno być: 1.")
         self.assertIn("KeyError", opisy["test_d"].komunikat)
         self.assertIn("cwiczenia.py:11", opisy["test_d"].komunikat)
         self.assertFalse(wynik.zaliczona)

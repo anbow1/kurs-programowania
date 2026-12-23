@@ -3,6 +3,10 @@
 Cel: wczytujesz dane tabelaryczne (CSV), czyścisz braki, filtrujesz,
 grupujesz i robisz tabele przestawne — bez pisania pętli.
 
+Masz tabelę z tysiącami wierszy: pomiary, wyniki meczów, ceny. **pandas** to biblioteka, która
+pozwala liczyć na całych kolumnach naraz, tak jak na wektorach. Używa jej większość osób
+pracujących z danymi.
+
 > Wymaga pakietu `pandas`: w aktywnym venv `python -m pip install -r requirements.txt`
 > (katalog kursu). Bez niego testy tej lekcji będą oznaczone jako pominięte.
 
@@ -13,7 +17,7 @@ grupujesz i robisz tabele przestawne — bez pisania pętli.
 - **Series** — jedna kolumna: wartości + indeks (etykiety wierszy).
 - **DataFrame** — tabela: słownik kolumn-Series ze wspólnym indeksem.
 
-```python
+```python uruchom
 import pandas as pd
 
 df = pd.DataFrame({"produkt": ["Kawa", "Herbata"], "sztuki": [10, 5], "cena_zl": [25.0, 15.0]})
@@ -23,7 +27,7 @@ df[["produkt", "sztuki"]] # DataFrame z dwiema kolumnami (uwaga: podwójne nawia
 
 ### Wczytywanie i pierwszy rzut oka
 
-```python
+```python uruchom
 df = pd.read_csv("sprzedaz.csv", parse_dates=["data"])
 df.head()        # pierwsze 5 wierszy
 df.info()        # kolumny, typy, liczba nie-pustych wartości
@@ -34,7 +38,7 @@ df["region"].value_counts()
 
 ### Wybieranie wierszy
 
-```python
+```python uruchom
 df[df["sztuki"] > 5]                                   # maska logiczna
 df[(df["region"] == "Północ") & (df["sztuki"] >= 5)]   # & | ~ zamiast and or not, NAWIASY!
 df[df["produkt"].isin(["Kawa", "Herbata"])]
@@ -44,7 +48,7 @@ df.iloc[0, 1]             # po pozycji
 
 ### Nowe kolumny — operacje wektorowe
 
-```python
+```python uruchom
 df["przychod"] = df["sztuki"] * df["cena_zl"]   # cała kolumna naraz, bez pętli
 df = df.assign(przychod=df["sztuki"] * df["cena_zl"])  # to samo, ale zwraca NOWY DataFrame
 ```
@@ -56,7 +60,7 @@ wolniejsza — myśl kolumnami.
 
 Puste pole w CSV to `NaN` (not a number).
 
-```python
+```python uruchom
 df.isna().sum()                         # ile braków w każdej kolumnie
 df.dropna(subset=["cena_zl"])           # wyrzuć wiersze z brakiem ceny
 df["sztuki"].fillna(0)                  # wstaw 0
@@ -69,7 +73,7 @@ do `int` przez `.astype(int)`.
 
 ### Grupowanie
 
-```python
+```python uruchom
 df.groupby("region")["przychod"].sum()                       # Series: region → suma
 df.groupby(["region", "produkt"])["sztuki"].agg(["sum", "mean"])
 df.groupby("region")["przychod"].sum().sort_values(ascending=False)
@@ -79,7 +83,7 @@ Schemat myślowy: **podziel** (group by) → **policz** (sum/mean/count) → **s
 
 ### Tabela przestawna i łączenie
 
-```python
+```python uruchom
 pd.pivot_table(df, index="region", columns="produkt", values="przychod",
                aggfunc="sum", fill_value=0)
 
@@ -89,7 +93,7 @@ df.merge(regiony, on="region", how="left")     # jak LEFT JOIN w SQL
 
 ### Daty
 
-```python
+```python uruchom
 df["data"].dt.month
 df["data"].dt.to_period("M").astype(str)       # "2026-01"
 df.groupby(df["data"].dt.to_period("M"))["przychod"].sum()
@@ -97,7 +101,7 @@ df.groupby(df["data"].dt.to_period("M"))["przychod"].sum()
 
 ### Zapis
 
-```python
+```python uruchom
 df.to_csv("wynik.csv", index=False)
 df.to_json("wynik.json", orient="records", force_ascii=False)
 ```
@@ -113,13 +117,13 @@ niespodzianek u wywołującego (a w pandas 2.x także ostrzeżeń
 
 Plik z danymi: `sprzedaz.csv` (są w nim celowe braki).
 
-1. `wczytaj(sciezka)` — `read_csv` z datami.
-2. `dodaj_przychod(df)` — nowa kolumna, bez zmiany wejścia.
-3. `filtruj(df, region, min_sztuk)` — maska logiczna.
-4. `suma_wg_regionu(df)` — groupby + sortowanie.
-5. `uzupelnij_braki(df)` — 0 dla sztuk, mediana produktu dla ceny.
-6. `tabela_przestawna(df)` — region × produkt.
-7. `sprzedaz_miesieczna(df)` — suma przychodu na miesiąc.
+1. ★ `wczytaj(sciezka)` — `read_csv` z datami.
+2. ★ `dodaj_przychod(df)` — nowa kolumna, bez zmiany wejścia.
+3. ★ `filtruj(df, region, min_sztuk)` — maska logiczna.
+4. ★★ `suma_wg_regionu(df)` — groupby + sortowanie.
+5. ★★★ `uzupelnij_braki(df)` — 0 dla sztuk, mediana produktu dla ceny.
+6. ★★ `tabela_przestawna(df)` — region × produkt.
+7. ★★ `sprzedaz_miesieczna(df)` — suma przychodu na miesiąc.
 
 Poeksperymentuj też w konsoli: `python`, potem `import pandas as pd` i `pd.read_csv("sprzedaz.csv")`.
 

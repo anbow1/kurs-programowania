@@ -3,6 +3,10 @@
 Cel: rozumiesz, *co* git przechowuje, robisz codzienny cykl
 zmiana → commit → push, pracujesz na gałęziach i nie boisz się konfliktów.
 
+Znasz pliki `praca_ostateczna_v3_poprawiona.docx`? **Git** rozwiązuje ten problem raz na zawsze:
+zapisuje historię projektu, pozwala wrócić do każdego momentu i pracować w kilka osób nad tym
+samym. To także siatka bezpieczeństwa, gdy kod zmienia agent AI.
+
 ## Teoria
 
 ### Model w głowie
@@ -67,6 +71,12 @@ git branch -d feature/logowanie    # usuń scaloną gałąź
 W zespole zamiast lokalnego `merge` robi się **Pull Request**: pushujesz
 gałąź (`git push -u origin feature/logowanie`), a na GitHubie ktoś przegląda
 zmiany i je scala.
+
+### Wypróbuj bez instalowania
+
+To symulator: prawdziwe polecenia, ale repozytorium na niby. Pod spodem zobaczysz graf commitów.
+
+<!-- widzet: terminal git -->
 
 ### Konflikty
 
@@ -140,12 +150,12 @@ git log --oneline --graph --all
 
 ## Ćwiczenia
 
-1. `parsuj_status(porcelain)` — co jest w poczekalni, co zmienione, co nowe.
-2. `czy_poprawny_commit(wiadomosc)` — walidator Conventional Commits.
-3. `parsuj_log(tekst)` — wynik `git log --oneline` jako lista par.
-4. `nazwa_galezi(opis, typ)` — „Dodaj logowanie przez Google!” → `feature/dodaj-logowanie-przez-google`.
-5. `rozwiaz_konflikt(tekst, strona)` — rozwiązanie konfliktu programem.
-6. `utworz_repo(katalog)` — prawdziwy `git init` + commit przez subprocess.
+1. ★★ `parsuj_status(porcelain)` — co jest w poczekalni, co zmienione, co nowe.
+2. ★★★ `czy_poprawny_commit(wiadomosc)` — walidator Conventional Commits.
+3. ★ `parsuj_log(tekst)` — wynik `git log --oneline` jako lista par.
+4. ★★ `nazwa_galezi(opis, typ)` — „Dodaj logowanie przez Google!” → `feature/dodaj-logowanie-przez-google`.
+5. ★★★ `rozwiaz_konflikt(tekst, strona)` — rozwiązanie konfliktu programem.
+6. ★★★ `utworz_repo(katalog)` — prawdziwy `git init` + commit przez subprocess.
 
 ## Podpowiedzi
 

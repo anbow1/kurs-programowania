@@ -4,6 +4,10 @@ Cel: rozumiesz, jak aplikacje AI podłączają się do narzędzi przez MCP,
 piszesz własny serwer MCP na czystym JSON-RPC (bez bibliotek) i podłączasz
 go do prawdziwego klienta, np. Claude Code.
 
+W lekcji 19 narzędzia były wbudowane w jeden program. **MCP** to wspólna wtyczka: narzędzie
+napisane raz działa z każdą aplikacją AI, która zna ten standard. Tak jak USB nie pyta, jakiej firmy
+jest klawiatura.
+
 ## Teoria
 
 ### Problem, który rozwiązuje MCP
@@ -133,18 +137,20 @@ niezaufane dane (mogą zawierać prompt injection).
 Piszesz serwer MCP z dwoma narzędziami (`dodaj`, `licz_slowa`) — gotowe są
 definicje narzędzi i pętla `main()` czytająca stdin. Twoje zadania:
 
-1. `odpowiedz_ok(id, wynik)` i `odpowiedz_blad(id, kod, komunikat)`.
-2. `obsluz_initialize(params)` — z negocjacją wersji.
-3. `obsluz_tools_list()`.
-4. `obsluz_tools_call(params)` — dwa rodzaje błędów.
-5. `obsluz_wiadomosc(wiadomosc)` — rozdzielanie metod, powiadomienia, błędy.
-6. `obsluz_linie(linia)` — tekst → tekst, z błędem parsowania.
+1. ★ `odpowiedz_ok(id, wynik)` i `odpowiedz_blad(id, kod, komunikat)`.
+2. ★★ `obsluz_initialize(params)` — z negocjacją wersji.
+3. ★★ `obsluz_tools_list()`.
+4. ★★★ `obsluz_tools_call(params)` — dwa rodzaje błędów.
+5. ★★★ `obsluz_wiadomosc(wiadomosc)` — rozdzielanie metod, powiadomienia, błędy.
+6. ★★ `obsluz_linie(linia)` — tekst → tekst, z błędem parsowania.
 
 Potem zobacz rozmowę klienta z Twoim serwerem: `python klient_demo.py`.
 
 ## Podpowiedzi
 
+- **cw1**: zwróć zwykły słownik z kluczami z opisu. Kolejność kluczy nie ma znaczenia.
 - **cw2**: `wersja = params.get("protocolVersion")`; jeśli jest w `OBSLUGIWANE_WERSJE`, odeślij ją, inaczej `OBSLUGIWANE_WERSJE[0]`.
+- **cw3**: `NARZEDZIA.values()` daje pary (definicja, funkcja). Potrzebne są same definicje.
 - **cw4**: nieznane narzędzie → `raise BladProtokolu(INVALID_PARAMS, ...)`. Wywołanie funkcji w `try`; każdy wyjątek → wynik z `"isError": True` i treścią `f"{type(blad).__name__}: {blad}"`. Wynik funkcji zamień na tekst: `str` bez zmian, reszta `json.dumps(..., ensure_ascii=False)`.
 - **cw5**: kolejność: czy to słownik z `"jsonrpc": "2.0"` i napisem w `"method"` (jeśli nie → Invalid Request z `id` z wiadomości albo `None`); czy nie ma `"id"` (powiadomienie → `None`); potem słownik `metoda → funkcja`. `BladProtokolu` łap i zamieniaj na `odpowiedz_blad`.
 - **cw6**: `json.loads` w `try`; błąd → `odpowiedz_blad(None, PARSE_ERROR, ...)`. Pusta linia → `None`. Odpowiedź serializuj `json.dumps(..., ensure_ascii=False)` — bez `indent`, bo jedna wiadomość = jedna linia.

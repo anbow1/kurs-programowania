@@ -1,0 +1,7 @@
+[
+  {"pytanie": "Jakie liczby daje range(2, 6)?", "odpowiedzi": ["2, 3, 4, 5, 6", "2, 3, 4, 5", "3, 4, 5", "2 i 6"], "poprawna": 1, "wyjasnienie": "Początek wchodzi do zakresu, koniec nie."},
+  {"pytanie": "Ile razy wykona się wnętrze pętli: for a in range(3): for b in range(4): …?", "odpowiedzi": ["7", "12", "4", "34"], "poprawna": 1, "wyjasnienie": "Dla każdej z 3 wartości a wewnętrzna pętla przechodzi 4 wartości b: 3 · 4 = 12."},
+  {"pytanie": "Od jakiej wartości zacząć zmienną, w której zbierasz iloczyn?", "odpowiedzi": ["0", "1", "2", "Bez znaczenia"], "poprawna": 1, "wyjasnienie": "1 jest elementem neutralnym mnożenia. Start od 0 zerowałby cały wynik."},
+  {"pytanie": "Kiedy wybrać while zamiast for?", "odpowiedzi": ["Zawsze, jest szybsze", "Gdy nie wiadomo z góry, ile będzie powtórzeń", "Gdy powtórzeń jest dokładnie 10", "Tylko przy liczbach ujemnych"], "poprawna": 1, "wyjasnienie": "for przechodzi znany zakres, while działa, dopóki warunek jest prawdziwy."},
+  {"pytanie": "Dlaczego szukając dzielników n, wystarczy sprawdzić liczby do √n?", "odpowiedzi": ["Bo większych Python nie obsługuje", "Bo jeśli n = a · b, to mniejszy z czynników nie przekracza √n", "Bo √n zawsze dzieli n", "To tylko przybliżenie"], "poprawna": 1, "wyjasnienie": "Gdyby oba czynniki były większe od √n, ich iloczyn byłby większy od n."}
+]

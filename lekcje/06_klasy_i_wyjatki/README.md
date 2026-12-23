@@ -1,21 +1,16 @@
-# Lekcja 06 — Podstawy Pythona
+# Lekcja 06 — Klasy, wyjątki i powtórka
 
-Cel: po tej lekcji piszesz małe funkcje na typach wbudowanych, pętlach,
-warunkach i jednej prostej klasie — i rozumiesz komunikaty błędów.
-
-## Jak pracować z kursem
-
-1. Czytasz teorię (ten plik).
-2. Otwierasz `cwiczenia.py` w edytorze (polecam VS Code).
-3. W drugim oknie terminala uruchamiasz `python kurs.py obserwuj 06` —
-   po każdym zapisie pliku zobaczysz, które testy przechodzą.
-4. Zablokowany? `python kurs.py podpowiedz 06`. Na końcu `python kurs.py quiz 06`.
+Cel: zbierasz w całość wszystko z lekcji 01–05, zgłaszasz i obsługujesz błędy
+oraz budujesz własny typ danych, czyli klasę.
 
 ## Teoria
 
+Pierwsza połowa to **ściąga** z poprzednich lekcji: przejrzyj ją, uruchom przykłady i wróć,
+gdy czegoś zapomnisz. Nowe rzeczy zaczynają się od nagłówka „Wyjątki”.
+
 ### Wartości i typy
 
-```python
+```python uruchom
 wiek = 30                 # int — liczba całkowita
 cena = 19.99              # float — zmiennoprzecinkowa (uwaga: 0.1 + 0.2 != 0.3)
 imie = "Ala"              # str — tekst, niezmienny
@@ -28,7 +23,7 @@ int("42"), str(42), float("2.5")   # konwersje
 
 ### f-stringi
 
-```python
+```python uruchom
 imie, punkty = "Ola", 7
 print(f"{imie} ma {punkty} pkt, średnio {punkty / 3:.2f}")   # Ola ma 7 pkt, średnio 2.33
 ```
@@ -42,7 +37,7 @@ print(f"{imie} ma {punkty} pkt, średnio {punkty / 3:.2f}")   # Ola ma 7 pkt, ś
 | `dict` | `{"pl": "Polska"}` | tak | klucz → wartość |
 | `set` | `{1, 2, 3}` | tak | unikalne elementy, szybkie `in` |
 
-```python
+```python uruchom
 liczby = [3, 1, 2]
 liczby.append(5)          # [3, 1, 2, 5]
 liczby[0]                 # 3 — indeksy od zera
@@ -59,7 +54,7 @@ for kod, miasto in stolice.items():
 
 ### Warunki i pętle
 
-```python
+```python uruchom
 if punkty >= 5:
     ocena = "zal"
 elif punkty > 0:
@@ -76,7 +71,7 @@ while punkty > 0:
 
 ### Wyrażenia listowe (comprehensions)
 
-```python
+```python uruchom
 kwadraty = [x * x for x in range(5)]                 # [0, 1, 4, 9, 16]
 parzyste = [x for x in liczby if x % 2 == 0]
 dlugosci = {slowo: len(slowo) for slowo in ["ab", "abc"]}
@@ -84,7 +79,7 @@ dlugosci = {slowo: len(slowo) for slowo in ["ab", "abc"]}
 
 ### Funkcje
 
-```python
+```python uruchom
 def pole_prostokata(szerokosc: float, wysokosc: float = 1.0) -> float:
     """Docstring: co robi funkcja. Podpowiedzi typów (: float, -> float) pomagają edytorowi."""
     if szerokosc < 0 or wysokosc < 0:
@@ -92,9 +87,15 @@ def pole_prostokata(szerokosc: float, wysokosc: float = 1.0) -> float:
     return szerokosc * wysokosc
 ```
 
-`raise` zgłasza błąd (wyjątek). Wywołujący może go złapać:
+### Wyjątki
 
-```python
+Co ma zrobić funkcja, która dostała bezsensowne dane, np. ujemny bok? Najgorzej: policzyć
+bzdurę i nic nie powiedzieć. Lepiej **zgłosić wyjątek** poleceniem `raise`. Program zatrzyma
+się od razu, w miejscu, gdzie powstał problem.
+
+Kto wywołuje funkcję, może wyjątek **złapać** i zareagować:
+
+```python uruchom
 try:
     pole_prostokata(-1, 2)
 except ValueError as blad:
@@ -103,7 +104,12 @@ except ValueError as blad:
 
 ### Klasy
 
-```python
+Punkt na płaszczyźnie to dwie liczby, które należą do siebie. **Klasa** to przepis na
+taki złożony obiekt: mówi, jakie dane przechowuje (atrybuty) i co umie zrobić (metody).
+`self` oznacza „ten konkretny obiekt”, a `__init__` wykonuje się przy jego tworzeniu.
+Z klas już korzystasz: żółw z lekcji 05 to obiekt klasy `Zolw`.
+
+```python uruchom
 class Licznik:
     def __init__(self, start: int = 0) -> None:
         self.wartosc = start          # atrybut obiektu
@@ -116,6 +122,57 @@ licznik = Licznik()
 licznik.zwieksz()   # 1
 ```
 
+Własne typy mogą nawet używać znaku `+`. Wystarczy metoda o umówionej nazwie:
+
+```python uruchom
+class Wektor:
+    def __init__(self, x, y):
+        self.x = x
+        self.y = y
+
+    def __add__(self, drugi):
+        return Wektor(self.x + drugi.x, self.y + drugi.y)
+
+    def __repr__(self):
+        return f"[{self.x}, {self.y}]"
+
+Wektor(1, 2) + Wektor(3, 4)
+```
+
+### Czytanie cudzego kodu
+
+Od następnej lekcji zobaczysz kod w stylu, w jakim pisze się prawdziwe projekty. Trzy rzeczy, które mogą zaskoczyć:
+
+**Adnotacje typów** mówią, czego funkcja się spodziewa. `list[int]` to lista liczb całkowitych, `dict[str, float]`
+słownik z tekstu na liczbę, `str | None` tekst albo nic, `Any` cokolwiek, a `Callable` funkcja.
+Python ich nie sprawdza: to notatki dla ludzi i narzędzi.
+
+**`@dataclass`** to skrót: sam pisze `__init__` i `__repr__` na podstawie listy pól.
+
+```python uruchom
+from dataclasses import dataclass
+
+@dataclass
+class Punkt:
+    x: float
+    y: float = 0
+
+Punkt(3)
+Punkt(1, 2) == Punkt(1, 2)
+```
+
+**Pliki** otwiera się przez `Path`:
+
+```python uruchom
+from pathlib import Path
+
+plik = Path("notatka.txt")
+plik.write_text("pierwsza linia\ndruga linia", encoding="utf-8")
+plik.read_text(encoding="utf-8").splitlines()
+```
+
+`encoding="utf-8"` pilnuje, żeby polskie litery przetrwały na każdym systemie.
+
 ### Czytanie błędów
 
 Czytaj traceback **od dołu**: ostatnia linia mówi *co* (np. `KeyError: 'x'`),
@@ -127,13 +184,13 @@ linie wyżej — *gdzie*. Najczęstsze: `NameError` (literówka w nazwie),
 
 W `cwiczenia.py`:
 
-1. `powitanie(imie)` — f-string.
-2. `suma_parzystych(liczby)` — pętla lub comprehension.
-3. `policz_litery(tekst)` — słownik liczników, bez rozróżniania wielkości liter.
-4. `fizzbuzz(n)` — klasyk: warunki i pętla.
-5. `statystyki(liczby)` — min/max/średnia, pusty wejście → `ValueError`.
-6. `odwroc_slowa(zdanie)` — `split` i `join`.
-7. Klasa `Konto` — wpłaty, wypłaty i walidacja.
+1. ★ `powitanie(imie)` — f-string.
+2. ★ `suma_parzystych(liczby)` — pętla lub comprehension.
+3. ★★ `policz_litery(tekst)` — słownik liczników, bez rozróżniania wielkości liter.
+4. ★★ `fizzbuzz(n)` — klasyk: warunki i pętla.
+5. ★★ `statystyki(liczby)` — min/max/średnia, puste wejście → `ValueError`.
+6. ★ `odwroc_slowa(zdanie)` — `split` i `join`.
+7. ★★★ Klasa `Konto` — wpłaty, wypłaty i walidacja.
 
 ## Podpowiedzi
 

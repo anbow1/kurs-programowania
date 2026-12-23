@@ -1,0 +1,6 @@
+[
+  {"pytanie": "O ile stopni musi skręcać żółw, rysując ośmiokąt foremny?", "odpowiedzi": ["45", "135", "80", "360"], "poprawna": 0, "wyjasnienie": "Suma skrętów to 360°, więc każdy z ośmiu ma 45°. 135° to kąt wewnętrzny."},
+  {"pytanie": "Po co ustawia się ziarno generatora losowego?", "odpowiedzi": ["Żeby liczby były bardziej losowe", "Żeby dało się powtórzyć dokładnie ten sam przebieg", "Żeby losowanie było szybsze", "Bez ziarna random nie działa"], "poprawna": 1, "wyjasnienie": "To samo ziarno daje ten sam ciąg liczb. Dzięki temu wynik można sprawdzić i odtworzyć."},
+  {"pytanie": "Krzywa Kocha stopnia 5 składa się z ilu odcinków?", "odpowiedzi": ["20", "1024", "625", "4"], "poprawna": 1, "wyjasnienie": "Każdy stopień mnoży liczbę odcinków przez 4: 4⁵ = 1024."},
+  {"pytanie": "Symulacja 10 rzutów monetą dała 7 orłów. Co z tego wynika?", "odpowiedzi": ["Moneta jest fałszywa", "Niewiele: przy 10 rzutach takie odchylenie jest zupełnie zwyczajne", "Następne trzy rzuty to reszki", "Prawdopodobieństwo orła to 0,7"], "poprawna": 1, "wyjasnienie": "7 lub więcej orłów w 10 rzutach zdarza się w około 17% przypadków. Potrzeba znacznie więcej prób."}
+]

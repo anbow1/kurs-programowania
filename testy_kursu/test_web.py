@@ -15,8 +15,8 @@ from silnik.lekcje import znajdz_lekcje  # noqa: E402
 
 class TestOpisuLekcji(unittest.TestCase):
     def test_pakiety_wykrywane_z_importow(self) -> None:
-        self.assertEqual(zbuduj.opis_lekcji(znajdz_lekcje("07"))["pakiety"], ["pandas"])
-        self.assertEqual(zbuduj.opis_lekcji(znajdz_lekcje("06"))["pakiety"], ["sqlite3"])
+        self.assertEqual(zbuduj.opis_lekcji(znajdz_lekcje("09"))["pakiety"], ["pandas"])
+        self.assertEqual(zbuduj.opis_lekcji(znajdz_lekcje("08"))["pakiety"], ["sqlite3"])
         self.assertEqual(zbuduj.opis_lekcji(znajdz_lekcje("01"))["pakiety"], [])
 
     def test_teoria_bez_podpowiedzi_i_bez_instrukcji_terminala(self) -> None:
@@ -27,7 +27,7 @@ class TestOpisuLekcji(unittest.TestCase):
         self.assertIn("cw1", opis["podpowiedzi"])
 
     def test_quiz_i_pliki_cwiczen(self) -> None:
-        opis = zbuduj.opis_lekcji(znajdz_lekcje("13"))
+        opis = zbuduj.opis_lekcji(znajdz_lekcje("21"))
         self.assertEqual(len(opis["quiz"]), 4)
         self.assertIn("raise NotImplementedError", opis["cwiczenia"])
         self.assertNotIn("raise NotImplementedError(\"Do zrobienia\")", opis["rozwiazania"])
@@ -38,8 +38,8 @@ class TestArchiwumKursu(unittest.TestCase):
         nazwy = zipfile.ZipFile(io.BytesIO(zbuduj.spakuj_kurs())).namelist()
         self.assertIn("most.py", nazwy)
         self.assertIn("silnik/sprawdzanie.py", nazwy)
-        self.assertIn("lekcje/12_rag/dokumenty/dostawa.md", nazwy)
-        self.assertIn("lekcje/07_pandas/sprzedaz.csv", nazwy)
+        self.assertIn("lekcje/18_rag/dokumenty/dostawa.md", nazwy)
+        self.assertIn("lekcje/09_pandas/sprzedaz.csv", nazwy)
         self.assertFalse([nazwa for nazwa in nazwy if "__pycache__" in nazwa or nazwa.endswith(".pyc")])
 
     def test_archiwum_jest_powtarzalne(self) -> None:

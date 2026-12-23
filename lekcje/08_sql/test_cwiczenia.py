@@ -11,10 +11,8 @@ cw = importlib.import_module(os.environ.get("KURS_MODUL", "cwiczenia"))
 class TestSql(unittest.TestCase):
     def setUp(self) -> None:
         self.conn = sqlite3.connect(":memory:")
+        self.addCleanup(self.conn.close)
         cw.utworz_schemat(self.conn)
-
-    def tearDown(self) -> None:
-        self.conn.close()
 
     def wypelnij(self) -> dict[str, int]:
         ala = cw.dodaj_klienta(self.conn, "Ala", "Kraków")

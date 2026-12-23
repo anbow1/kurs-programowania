@@ -1,0 +1,7 @@
+[
+  {"pytanie": "t = [10, 20, 30]. Co zwróci t[1]?", "odpowiedzi": ["10", "20", "30", "Błąd"], "poprawna": 1, "wyjasnienie": "Indeksy zaczynają się od 0, więc t[1] to drugi element."},
+  {"pytanie": "Jak zapisać zbiór { 2k + 1 : k ∈ {0, …, 4} } jako listę?", "odpowiedzi": ["[2k + 1 in range(5)]", "[2 * k + 1 for k in range(5)]", "[k for 2 * k + 1 in range(5)]", "range(2 * k + 1)"], "poprawna": 1, "wyjasnienie": "Najpierw wyrażenie, potem skąd bierzemy k. Mnożenie trzeba zapisać gwiazdką."},
+  {"pytanie": "a = [1, 2]; b = a; b.append(3). Ile elementów ma a?", "odpowiedzi": ["2", "3", "1", "Błąd"], "poprawna": 1, "wyjasnienie": "b = a nadaje tej samej liście drugą nazwę. Kopię tworzy a.copy()."},
+  {"pytanie": "Do czego najlepiej nadaje się słownik?", "odpowiedzi": ["Do przechowywania liczb po kolei", "Do przypisania wartości kluczom, np. symbol pierwiastka → masa", "Do rysowania", "Do sortowania"], "poprawna": 1, "wyjasnienie": "Słownik działa jak funkcja określona tabelką."},
+  {"pytanie": "Co da len({1, 1, 2, 2, 2})?", "odpowiedzi": ["5", "2", "3", "1"], "poprawna": 1, "wyjasnienie": "Zbiór nie ma powtórzeń: to po prostu {1, 2}."}
+]

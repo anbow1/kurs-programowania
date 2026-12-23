@@ -1,13 +1,15 @@
 """Wyszukiwanie lekcji na dysku i czytanie ich plików."""
 
+import json
 import re
 from dataclasses import dataclass
 from pathlib import Path
+from typing import Any
 
 KATALOG_KURSU = Path(__file__).resolve().parent.parent
 KATALOG_LEKCJI = KATALOG_KURSU / "lekcje"
 
-# Katalog lekcji to "NN_nazwa", np. "01_python_podstawy".
+# Katalog lekcji to "NN_nazwa", np. "01_pierwsze_kroki".
 _WZOR_KATALOGU = re.compile(r"^(\d{2})_([a-z0-9_]+)$")
 
 
@@ -40,7 +42,7 @@ class Lekcja:
 
     @property
     def tytul(self) -> str:
-        """Pierwszy nagłówek README bez "# ", np. "Lekcja 01 — Podstawy Pythona"."""
+        """Pierwszy nagłówek README bez "# ", np. "Lekcja 03 — Funkcje"."""
         with self.readme.open(encoding="utf-8") as plik:
             pierwsza_linia = plik.readline().strip()
         return pierwsza_linia.lstrip("#").strip() or self.katalog.name
@@ -53,6 +55,11 @@ def wszystkie_lekcje(katalog: Path = KATALOG_LEKCJI) -> list[Lekcja]:
         if sciezka.is_dir() and dopasowanie:
             lekcje.append(Lekcja(int(dopasowanie.group(1)), dopasowanie.group(2), sciezka))
     return lekcje
+
+
+def program() -> dict[str, Any]:
+    """Podział kursu na części i szacowany czas lekcji (lekcje/program.json)."""
+    return json.loads((KATALOG_LEKCJI / "program.json").read_text(encoding="utf-8"))
 
 
 def znajdz_lekcje(identyfikator: str, katalog: Path = KATALOG_LEKCJI) -> Lekcja:

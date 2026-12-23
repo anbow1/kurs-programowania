@@ -1,0 +1,7 @@
+[
+  {"pytanie": "Co robi polecenie x = x + 1?", "odpowiedzi": ["Zgłasza błąd, bo takie równanie nie ma rozwiązań", "Zwiększa wartość zapisaną w x o 1", "Sprawdza, czy x jest równe x + 1", "Nic, dopóki nie podamy x"], "poprawna": 1, "wyjasnienie": "Znak = to przypisanie: Python oblicza prawą stronę i zapisuje wynik pod nazwą po lewej."},
+  {"pytanie": "Jak sprawdzić, czy liczba n jest parzysta?", "odpowiedzi": ["n / 2", "n % 2 == 0", "n // 2 == 0", "n ** 2"], "poprawna": 1, "wyjasnienie": "Liczba parzysta daje resztę 0 z dzielenia przez 2, a % to właśnie reszta."},
+  {"pytanie": "Dlaczego 0.1 + 0.2 == 0.3 daje False?", "odpowiedzi": ["To błąd w Pythonie", "Ułamki są zapisane dwójkowo z ograniczoną dokładnością, więc suma różni się na 17. miejscu po przecinku", "Bo trzeba użyć przecinków", "Bo == działa tylko dla liczb całkowitych"], "poprawna": 1, "wyjasnienie": "Dzieje się tak w prawie każdym języku. Dla liczb z kropką sprawdzaj, czy różnica jest bardzo mała."},
+  {"pytanie": "Jaki wynik da \"4\" + \"2\"?", "odpowiedzi": ["6", "\"42\"", "42 jako liczba", "Błąd"], "poprawna": 1, "wyjasnienie": "W cudzysłowach są teksty, a + skleja teksty. Żeby liczyć, zamień je na liczby: int(\"4\") + int(\"2\")."},
+  {"pytanie": "Widzisz NameError: name 'pomien' is not defined. Co najpewniej się stało?", "odpowiedzi": ["Komputer się zepsuł", "Literówka w nazwie zmiennej", "Dzielenie przez zero", "Brak internetu"], "poprawna": 1, "wyjasnienie": "Python nie zna nazwy pomien. Pewnie miało być promien."}
+]

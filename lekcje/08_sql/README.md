@@ -3,6 +3,10 @@
 Cel: projektujesz proste tabele, piszesz zapytania z JOIN i GROUP BY,
 używasz transakcji i **zawsze** parametrów zamiast sklejania tekstu.
 
+Lista w Pythonie znika, gdy program się kończy, i robi się powolna przy milionach wierszy. **Baza danych**
+przechowuje dane trwale i odpowiada na pytania. Zadaje się je w języku **SQL**, który bardziej
+przypomina opisywanie zbioru („weź te elementy, które…”) niż pisanie pętli.
+
 ## Teoria
 
 ### Relacyjna baza danych
@@ -22,6 +26,16 @@ klienci                      zamowienia
 
 SQLite to cała baza w jednym pliku, wbudowana w Pythona (`import sqlite3`).
 Te same zapytania zadziałają (z drobnymi różnicami) w PostgreSQL czy MySQL.
+
+Na tej małej bazie możesz ćwiczyć od razu. Zmieniaj zapytania i uruchamiaj:
+
+```sql uruchom
+SELECT * FROM klienci;
+```
+
+```sql uruchom
+SELECT * FROM zamowienia WHERE kwota_gr > 3000 ORDER BY data;
+```
 
 ### Tworzenie tabel
 
@@ -46,6 +60,11 @@ INSERT INTO klienci (imie, miasto) VALUES ('Ala', 'Kraków');
 SELECT imie, miasto FROM klienci WHERE miasto = 'Kraków' ORDER BY imie LIMIT 10;
 UPDATE klienci SET miasto = 'Wrocław' WHERE id = 2;
 DELETE FROM zamowienia WHERE kwota_gr < 100;
+```
+
+```sql uruchom
+UPDATE klienci SET miasto = 'Wrocław' WHERE imie = 'Olek';
+SELECT * FROM klienci;
 ```
 
 `UPDATE`/`DELETE` bez `WHERE` zmieniają **całą tabelę**. Najpierw zrób
@@ -80,6 +99,14 @@ ORDER BY suma DESC, k.imie;
 
 (`HAVING suma > 1000` z aliasem działa w SQLite i MySQL; w PostgreSQL trzeba
 powtórzyć wyrażenie: `HAVING SUM(z.kwota_gr) > 1000`.)
+
+```sql uruchom
+SELECT k.imie, COUNT(z.id) AS liczba, COALESCE(SUM(z.kwota_gr), 0) AS suma
+FROM klienci AS k
+LEFT JOIN zamowienia AS z ON z.klient_id = k.id
+GROUP BY k.id
+ORDER BY suma DESC;
+```
 
 `NULL` to „nieznane”: `NULL = NULL` nie jest prawdą — pisz `IS NULL`.
 
@@ -138,12 +165,12 @@ sqlite> .quit
 
 ## Ćwiczenia
 
-1. `utworz_schemat(conn)` — dwie tabele z ograniczeniami + klucze obce włączone.
-2. `dodaj_klienta(...)` — parametry `?`, zwróć nowe id.
-3. `dodaj_zamowienie(...)` — to samo; zły klient lub kwota → błąd bazy.
-4. `klienci_z_miasta(conn, miasto)` — odporne na SQL injection.
-5. `raport_sprzedazy(conn)` — LEFT JOIN + GROUP BY.
-6. `usun_klienta(conn, klient_id)` — transakcja: zamówienia i klient razem.
+1. ★ `utworz_schemat(conn)` — dwie tabele z ograniczeniami + klucze obce włączone.
+2. ★ `dodaj_klienta(...)` — parametry `?`, zwróć nowe id.
+3. ★★ `dodaj_zamowienie(...)` — to samo; zły klient lub kwota → błąd bazy.
+4. ★★ `klienci_z_miasta(conn, miasto)` — odporne na SQL injection.
+5. ★★★ `raport_sprzedazy(conn)` — LEFT JOIN + GROUP BY.
+6. ★★★ `usun_klienta(conn, klient_id)` — transakcja: zamówienia i klient razem.
 
 ## Podpowiedzi
 

@@ -4,6 +4,10 @@ Cel: rozumiesz, jak model językowy „używa narzędzi”, znasz dokładny kszt
 wiadomości w API Claude'a i piszesz własną pętlę agenta, która wykonuje
 narzędzia bezpiecznie.
 
+Model językowy tylko pisze tekst, a mimo to asystenci AI sprawdzają pogodę i liczą na
+kalkulatorze. Sekret jest prosty: model pisze *prośbę* o użycie narzędzia, a zwykły program ją
+wykonuje. W tej lekcji ten program piszesz Ty.
+
 ## Teoria
 
 ### Model niczego nie wykonuje
@@ -20,6 +24,10 @@ Ty: wykonujesz funkcję pogoda("Kraków") → "12°C, deszcz"
 Ty ──(historia + blok tool_result)───────────▶ model
 Ty ◀──(stop_reason="end_turn", tekst)────────── model   "W Krakowie 12°C i pada."
 ```
+
+Zobacz tę rozmowę krok po kroku, razem z wiadomościami, które naprawdę krążą między programem a modelem:
+
+<!-- widzet: petla-agenta -->
 
 ### Definicja narzędzia
 
@@ -142,14 +150,15 @@ napisać pętlę samemu — wtedy wiesz, co robi runner.
 Ćwiczenia działają **bez klucza API**: model udaje funkcja zwracająca
 zaplanowane odpowiedzi w dokładnie takim kształcie jak API.
 
-1. `definicja_pogody()` — ręcznie napisana definicja narzędzia.
-2. `definicja_z_funkcji(funkcja)` — definicja z sygnatury i docstringu (jak robią SDK).
-3. `waliduj_wejscie(schemat, wejscie)` — sprawdź argumenty od modelu.
-4. `wykonaj_wywolanie(blok, rejestr)` — `tool_use` → `tool_result` (z `is_error`).
-5. `petla_agenta(model, pytanie, rejestr, max_krokow)` — pełna pętla.
+1. ★ `definicja_pogody()` — ręcznie napisana definicja narzędzia.
+2. ★★ `definicja_z_funkcji(funkcja)` — definicja z sygnatury i docstringu (jak robią SDK).
+3. ★★★ `waliduj_wejscie(schemat, wejscie)` — sprawdź argumenty od modelu.
+4. ★★★ `wykonaj_wywolanie(blok, rejestr)` — `tool_use` → `tool_result` (z `is_error`).
+5. ★★★ `petla_agenta(model, pytanie, rejestr, max_krokow)` — pełna pętla.
 
 ## Podpowiedzi
 
+- **cw1**: przepisz definicję z teorii do słownika Pythona. `required` to lista z jedną nazwą.
 - **cw2**: `inspect.signature(funkcja).parameters` daje parametry; `parametr.annotation` typ, `parametr.default is inspect.Parameter.empty` znaczy „wymagany”. Opis: `inspect.getdoc(funkcja)`. Typy: `str→"string"`, `int→"integer"`, `float→"number"`, `bool→"boolean"`, `list→"array"`, `dict→"object"`.
 - **cw3**: `bool` to podklasa `int` — sprawdź go osobno (jak w lekcji 07). Dla `"number"` akceptuj `int` i `float`.
 - **cw4**: wynik funkcji: `str` zostaw, resztę zamień `json.dumps(..., ensure_ascii=False)`. Wyjątek z funkcji → `is_error: True` z treścią `f"{type(blad).__name__}: {blad}"`.

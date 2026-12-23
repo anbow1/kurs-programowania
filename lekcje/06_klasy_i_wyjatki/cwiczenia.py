@@ -1,6 +1,6 @@
 # Ćwiczenia — uzupełnij miejsca z `raise NotImplementedError`.
 # Sprawdzanie: python kurs.py sprawdz 06   (albo: python kurs.py obserwuj 06)
-"""Lekcja 06 — Podstawy Pythona."""
+"""Lekcja 06 — klasy, wyjątki i powtórka."""
 
 
 # Ćwiczenie 1

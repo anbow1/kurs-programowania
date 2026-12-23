@@ -4,6 +4,10 @@ Cel: sprawdzasz aplikację z modelem AI tak, jak zwykły kod sprawdzasz
 testami — zestawem przypadków, automatycznym ocenianiem, porównaniem wersji
 i uczciwym „na ile ten wynik jest pewny”.
 
+Zmieniasz polecenie dla modelu i odpowiedź wygląda lepiej. Czy naprawdę jest lepiej, czy tylko
+tym razem się udało? To pytanie ze statystyki i tak trzeba je potraktować: próba, pomiar,
+przedział ufności.
+
 ## Teoria
 
 ### Dlaczego zwykłe testy nie wystarczą
@@ -103,12 +107,12 @@ właściwe narzędzie z właściwymi argumentami (lekcja 19).
 
 ## Ćwiczenia
 
-1. `wczytaj_zestaw(tekst)` — JSON Lines z walidacją.
-2. `normalizuj`, `ocena_dokladna`, `ocena_liczbowa`, `ocena_zawiera` — oceniacze kodem.
-3. `prompt_sedziego(...)` i `parsuj_werdykt(tekst)` — model jako sędzia.
-4. `uruchom_eval(model, przypadki, oceniacz)` — raport z wynikami wg tagów.
-5. `porownaj(przed, po)` — regresje i poprawy.
-6. `przedzial_wilsona(sukcesy, proby)`.
+1. ★★ `wczytaj_zestaw(tekst)` — JSON Lines z walidacją.
+2. ★★ `normalizuj`, `ocena_dokladna`, `ocena_liczbowa`, `ocena_zawiera` — oceniacze kodem.
+3. ★★ `prompt_sedziego(...)` i `parsuj_werdykt(tekst)` — model jako sędzia.
+4. ★★★ `uruchom_eval(model, przypadki, oceniacz)` — raport z wynikami wg tagów.
+5. ★★ `porownaj(przed, po)` — regresje i poprawy.
+6. ★★★ `przedzial_wilsona(sukcesy, proby)`.
 
 Potem: `python demo_eval.py` — porównanie dwóch wersji „asystenta” na
 `zestaw.jsonl` (z opcją `--claude` dla prawdziwego modelu).

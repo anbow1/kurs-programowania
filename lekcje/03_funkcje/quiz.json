@@ -1,0 +1,7 @@
+[
+  {"pytanie": "Czym różni się return od print?", "odpowiedzi": ["Niczym", "return oddaje wartość programowi, a print tylko ją wyświetla", "print działa szybciej", "return można użyć tylko raz w programie"], "poprawna": 1, "wyjasnienie": "Z wartością zwróconą przez return można dalej liczyć. To, co wypisał print, widzi tylko człowiek."},
+  {"pytanie": "Funkcja nie ma return. Co zwraca?", "odpowiedzi": ["0", "Pusty tekst", "None", "Ostatnią obliczoną wartość"], "poprawna": 2, "wyjasnienie": "None to specjalna wartość oznaczająca „nic”."},
+  {"pytanie": "Do funkcji pochodna(f, x) chcesz przekazać sinus. Jak?", "odpowiedzi": ["pochodna(math.sin(x), 0)", "pochodna(math.sin, 0)", "pochodna(\"sin\", 0)", "pochodna(sin(), 0)"], "poprawna": 1, "wyjasnienie": "Bez nawiasu przekazujesz samą funkcję. Z nawiasem — liczbę, którą zwróciła."},
+  {"pytanie": "Co musi mieć każda funkcja rekurencyjna?", "odpowiedzi": ["Pętlę for", "Przypadek bazowy, w którym nie woła samej siebie", "Dwa parametry", "print w środku"], "poprawna": 1, "wyjasnienie": "To odpowiednik pierwszego wyrazu ciągu rekurencyjnego. Bez niego wywołania nigdy by się nie skończyły."},
+  {"pytanie": "x = 5; def f(x): x = 0. Po wywołaniu f(x) ile wynosi x na zewnątrz?", "odpowiedzi": ["0", "5", "None", "Błąd"], "poprawna": 1, "wyjasnienie": "x w środku funkcji to osobna zmienna."}
+]

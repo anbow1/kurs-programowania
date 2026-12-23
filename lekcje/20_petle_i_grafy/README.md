@@ -4,16 +4,20 @@ Cel: piszesz pętle, które zawsze się kończą, leniwe generatory, klasyczne
 algorytmy na grafach (BFS, sortowanie topologiczne) i własny mały silnik
 **grafu stanów** — tak jak zbudowane są frameworki agentów (np. LangGraph).
 
+Pętle już znasz. Tu poznasz ich mocniejsze wersje (generatory) oraz **grafy**: kropki połączone
+strzałkami. Grafem jest sieć metra, plan projektu i sposób działania agenta AI.
+
 ## Teoria
 
 ### Pętle — przypomnienie z niuansami
 
-```python
+```python uruchom
 for i, imie in enumerate(["Ala", "Olek"], start=1):   # numer + element
     print(i, imie)
 for a, b in zip([1, 2, 3], "abc"):                      # równoległe przechodzenie
     print(a, b)
 
+liczby = [3, 0, 8]
 for liczba in liczby:
     if liczba < 0:
         break          # wyjście z pętli
@@ -68,7 +72,7 @@ pakietów, zadania w CI, przepływ w agencie AI.
 
 Najprostsza reprezentacja w Pythonie — **lista sąsiedztwa** w słowniku:
 
-```python
+```python uruchom
 graf = {
     "A": ["B", "C"],     # z A można przejść do B i C (graf skierowany)
     "B": ["D"],
@@ -81,7 +85,7 @@ graf = {
 znajduje najkrótszą ścieżkę. Potrzebuje kolejki (`collections.deque`) i zbioru
 odwiedzonych, żeby nie krążyć w cyklach:
 
-```python
+```python uruchom
 from collections import deque
 
 def bfs(graf, start):
@@ -93,7 +97,13 @@ def bfs(graf, start):
                 odwiedzone.add(sasiad)
                 kolejka.append(sasiad)
     return odwiedzone
+
+bfs(graf, "A")
 ```
+
+Zobacz, jak BFS rozlewa się po grafie warstwami. Kliknij dwa miasta, żeby wybrać start i cel:
+
+<!-- widzet: bfs -->
 
 ### DAG i sortowanie topologiczne
 
@@ -132,12 +142,12 @@ przepływ widać na diagramie, łatwo wstawić krok „człowiek zatwierdza”.
 
 ## Ćwiczenia
 
-1. `partie(elementy, rozmiar)` — generator partii.
-2. `okna(sekwencja, rozmiar, krok)` — generator okien przesuwnych.
-3. `pierwiastek(liczba, tolerancja, maks_iteracji)` — metoda Newtona z bezpiecznikiem.
-4. `najkrotsza_sciezka(graf, start, cel)` — BFS z odtworzeniem ścieżki.
-5. `kolejnosc_zadan(zaleznosci)` — sortowanie topologiczne z wykrywaniem cykli.
-6. `GrafStanow` — mini-silnik grafu stanów z krawędziami warunkowymi.
+1. ★ `partie(elementy, rozmiar)` — generator partii.
+2. ★★ `okna(sekwencja, rozmiar, krok)` — generator okien przesuwnych.
+3. ★★ `pierwiastek(liczba, tolerancja, maks_iteracji)` — metoda Newtona z bezpiecznikiem.
+4. ★★★ `najkrotsza_sciezka(graf, start, cel)` — BFS z odtworzeniem ścieżki.
+5. ★★★ `kolejnosc_zadan(zaleznosci)` — sortowanie topologiczne z wykrywaniem cykli.
+6. ★★★ `GrafStanow` — mini-silnik grafu stanów z krawędziami warunkowymi.
 
 ## Podpowiedzi
 

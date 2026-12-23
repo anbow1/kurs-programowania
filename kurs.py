@@ -17,7 +17,7 @@ import sys
 import time
 
 from silnik import postep, quiz
-from silnik.lekcje import Lekcja, sekcja_readme, wszystkie_lekcje, znajdz_lekcje
+from silnik.lekcje import Lekcja, program, sekcja_readme, wszystkie_lekcje, znajdz_lekcje
 from silnik.sprawdzanie import BLAD, DO_ZROBIENIA, OK, POMINIETY, WynikLekcji, sprawdz_lekcje
 
 IKONY = {OK: "✔", BLAD: "✘", DO_ZROBIENIA: "…", POMINIETY: "○"}
@@ -72,7 +72,10 @@ def _zbuduj_parser() -> argparse.ArgumentParser:
 def komenda_lista(_opcje: argparse.Namespace) -> int:
     dane = postep.wczytaj()
     print("\nLekcje (✔ zaliczona, ◐ zaczęta, · nie ruszana)\n")
+    czesci = {czesc["lekcje"][0]: czesc for czesc in program()["czesci"]}
     for lekcja in wszystkie_lekcje():
+        if lekcja.kod in czesci:
+            print(f"  {czesci[lekcja.kod]['tytul'].upper()}")
         stan = dane["lekcje"].get(lekcja.kod)
         if stan is None:
             znak, liczby = "·", ""
@@ -239,6 +242,8 @@ def wydrukuj_wynik(wynik: WynikLekcji, zwiezle: bool = False) -> None:
         if test.status == BLAD and not pokazano_szczegoly:
             for linia in _skroc(test.komunikat.splitlines()):
                 print(f"      {linia}")
+            if test.wyjasnienie:
+                print(f"      → {test.wyjasnienie}")
             pokazano_szczegoly = True
         elif test.status == POMINIETY and test.komunikat not in pokazane_powody_pominiecia:
             print(f"      pominięty: {test.komunikat}")

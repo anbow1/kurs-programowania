@@ -3,6 +3,10 @@
 Cel: rozumiesz, czym jest embedding, liczysz podobieństwo cosinusowe od zera
 i budujesz prostą wyszukiwarkę „najbliższych” tekstów — fundament RAG.
 
+Jak sprawdzić, czy dwa zdania znaczą to samo, skoro nie mają ani jednego wspólnego słowa? Pomysł jest
+geometryczny: zamień każdy tekst na **wektor**, a podobieństwo znaczeń zmierz kątem między wektorami.
+To iloczyn skalarny z lekcji 04 w głównej roli.
+
 ## Teoria
 
 ### Tekst → wektor
@@ -37,6 +41,24 @@ cos(a, b) = (a · b) / (|a| · |b|)          a · b = Σ aᵢ·bᵢ       |a| = 
 
 Jeśli wektory są **znormalizowane** (długość 1), cosinus to zwykły iloczyn
 skalarny — dlatego bazy wektorowe często normalizują wszystko na wejściu.
+
+Przeciągnij końce strzałek i obserwuj cosinus:
+
+<!-- widzet: cosinus -->
+
+Ten sam wzór w Pythonie, dla dowolnej liczby wymiarów:
+
+```python uruchom
+import math
+
+def cosinus(a, b):
+    iloczyn = sum(x * y for x, y in zip(a, b))
+    return iloczyn / (math.hypot(*a) * math.hypot(*b))
+
+cosinus([1, 2], [2, 4])
+cosinus([1, 0], [0, 5])
+cosinus([1, 2, 3], [3, 2, 1])
+```
 
 ### Embeddingi „ręczne”: worek słów (bag of words)
 
@@ -87,19 +109,20 @@ Zasady praktyczne:
 
 Wszystko na czystym Pythonie — bez numpy, żeby zobaczyć każdą operację.
 
-1. `tokenizuj(tekst)` — słowa małymi literami.
-2. `wektor_bow(tokeny, slownik)` — worek słów.
-3. `podobienstwo_cosinusowe(a, b)` — od zera.
-4. `normalizuj(wektor)` — długość 1.
-5. `embedding_haszujacy(tekst, wymiar)` — hashing trick ze stabilnym hashem.
-6. `wagi_idf(dokumenty)` — wagi IDF.
-7. `najblizsze(zapytanie, wektory, k)` — wyszukiwarka top-k.
+1. ★ `tokenizuj(tekst)` — słowa małymi literami.
+2. ★ `wektor_bow(tokeny, slownik)` — worek słów.
+3. ★★ `podobienstwo_cosinusowe(a, b)` — od zera.
+4. ★ `normalizuj(wektor)` — długość 1.
+5. ★★ `embedding_haszujacy(tekst, wymiar)` — hashing trick ze stabilnym hashem.
+6. ★★★ `wagi_idf(dokumenty)` — wagi IDF.
+7. ★★ `najblizsze(zapytanie, wektory, k)` — wyszukiwarka top-k.
 
 ## Podpowiedzi
 
 - **cw1**: `re.findall(r"\w+", tekst.lower())` — `\w` łapie też polskie litery i cyfry.
 - **cw2**: `[float(tokeny.count(slowo)) for slowo in slownik]` (albo `collections.Counter`).
 - **cw3**: `sum(x * y for x, y in zip(a, b))`, `math.sqrt(sum(x * x for x in a))`. Uważaj na dzielenie przez zero.
+- **cw4**: norma to `math.sqrt(sum(x * x for x in wektor))`. Podziel przez nią każdą współrzędną.
 - **cw5**: `zlib.crc32(token.encode("utf-8")) % wymiar` — pozycja; dodaj 1.0; na końcu `normalizuj` (chyba że wektor jest zerowy — wtedy zwróć zera).
 - **cw6**: `df` liczysz po `set(tokeny)` każdego dokumentu. `math.log` to logarytm naturalny.
 - **cw7**: policz pary `(id, podobieństwo)`, posortuj `key=lambda para: (-para[1], para[0])`, weź `[:k]`.
