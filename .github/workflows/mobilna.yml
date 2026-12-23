@@ -58,10 +58,13 @@ jobs:
         working-directory: web
         run: CHROME_PATH="$(command -v google-chrome)" node test_e2e.mjs zrzuty
 
+      # Artefakty to dodatek: pełny limit miejsca na koncie nie może zatrzymać budowy APK.
       - uses: actions/upload-artifact@v4
-        if: always()
+        if: failure()
+        continue-on-error: true
         with:
           name: zrzuty-ekranu
+          retention-days: 3
           path: web/zrzuty/
           if-no-files-found: ignore
 
@@ -97,9 +100,13 @@ jobs:
       - name: Spakuj aplikację webową
         run: cd web/dist && zip -qr ../../kurs-web.zip .
 
+      # Na main te same pliki trafiają do wydania, więc artefakt jest potrzebny tylko na gałęziach.
       - uses: actions/upload-artifact@v4
+        if: github.ref != 'refs/heads/main'
+        continue-on-error: true
         with:
           name: kurs-mobilny
+          retention-days: 3
           path: |
             android/out/kurs-programowania.apk
             kurs-web.zip
