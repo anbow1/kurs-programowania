@@ -34,7 +34,7 @@ python -m pip install -r requirements.txt
 python kurs.py
 ```
 
-Co tu się dzieje, wyjaśnia lekcja 02. Jeśli PowerShell nie pozwala uruchomić
+Co tu się dzieje, wyjaśnia lekcja 11. Jeśli PowerShell nie pozwala uruchomić
 `Activate.ps1`: `Set-ExecutionPolicy -Scope CurrentUser RemoteSigned`.
 
 ## Na telefonie
@@ -50,7 +50,7 @@ webowa są w wydaniu **mobilna-latest** tego repozytorium; szczegóły w
 python kurs.py dalej            # co teraz? — pierwsza niezaliczona lekcja
 python kurs.py czytaj 1         # teoria (albo otwórz lekcje/01_.../README.md w edytorze)
 python kurs.py obserwuj 1       # zostaw w drugim oknie: sprawdza po każdym zapisie pliku
-python kurs.py podpowiedz 1     # utknąłeś?
+python kurs.py podpowiedz 1     # coś nie idzie?
 python kurs.py quiz 1           # 4 pytania na koniec
 python kurs.py lista            # Twój postęp
 ```
@@ -72,22 +72,22 @@ próbie — porównanie z inną wersją to świetna nauka.
 
 | # | Lekcja | Czego się nauczysz |
 |---|---|---|
-| 01 | [Podstawy Pythona](lekcje/01_python_podstawy/README.md) | typy, kolekcje, pętle, funkcje, wyjątki, klasy, czytanie tracebacków |
-| 02 | [venv i pip](lekcje/02_venv_i_pip/README.md) | środowiska wirtualne, requirements.txt, wersje i specyfikatory |
-| 03 | [Terminal i CLI](lekcje/03_cli/README.md) | PowerShell i bash, stdin/stdout/stderr, kody wyjścia, argparse, subprocess, .env |
-| 04 | [Git](lekcje/04_git/README.md) | commit, poczekalnia, gałęzie, konflikty, cofanie, Conventional Commits |
-| 05 | [JSON](lekcje/05_json/README.md) | składnia, mapowanie typów, walidacja, zagnieżdżone dane, JSON Lines |
-| 06 | [SQL](lekcje/06_sql/README.md) | tabele, JOIN, GROUP BY, transakcje, SQL injection (SQLite) |
-| 07 | [pandas](lekcje/07_pandas/README.md) | DataFrame, filtrowanie, braki danych, groupby, tabele przestawne, daty |
-| 08 | [HTTP i REST API](lekcje/08_api_http/README.md) | metody i statusy, curl, klucze API, ponowienia z backoffem, paginacja |
-| 09 | [Tool calling](lekcje/09_tool_calling/README.md) | jak model AI wywołuje narzędzia, format wiadomości API Claude'a, pętla agenta |
-| 10 | [Pętle i grafy](lekcje/10_petle_i_grafy/README.md) | generatory, zbieżność, BFS, sortowanie topologiczne, graf stanów agenta |
-| 11 | [Embeddingi](lekcje/11_embeddingi/README.md) | wektory znaczeń, cosinus, worek słów, TF-IDF, hashing trick, top-k |
-| 12 | [RAG](lekcje/12_rag/README.md) | chunking, indeks, wyszukiwanie, prompt z cytowaniami, recall@k |
-| 13 | [MCP](lekcje/13_mcp/README.md) | JSON-RPC, cykl życia sesji, własny serwer MCP, podłączenie do Claude Code |
-| 14 | [Docker](lekcje/14_docker/README.md) | obraz i kontener, Dockerfile, warstwy, wolumeny, Compose, własny linter |
-| 15 | [Narzędzia jakości](lekcje/15_narzedzia_jakosci/README.md) | uv, pytest, pokrycie i testy mutacyjne, ruff, typy, pre-commit, GitHub Actions |
-| 16 | [Ewaluacja AI](lekcje/16_ewaluacja_ai/README.md) | zestawy ewaluacyjne, oceniacze, model jako sędzia, regresje, przedziały ufności |
+| 01 | [Podstawy Pythona](lekcje/06_klasy_i_wyjatki/README.md) | typy, kolekcje, pętle, funkcje, wyjątki, klasy, czytanie tracebacków |
+| 02 | [venv i pip](lekcje/11_venv_i_pip/README.md) | środowiska wirtualne, requirements.txt, wersje i specyfikatory |
+| 03 | [Terminal i CLI](lekcje/10_cli/README.md) | PowerShell i bash, stdin/stdout/stderr, kody wyjścia, argparse, subprocess, .env |
+| 04 | [Git](lekcje/12_git/README.md) | commit, poczekalnia, gałęzie, konflikty, cofanie, Conventional Commits |
+| 05 | [JSON](lekcje/07_json/README.md) | składnia, mapowanie typów, walidacja, zagnieżdżone dane, JSON Lines |
+| 06 | [SQL](lekcje/08_sql/README.md) | tabele, JOIN, GROUP BY, transakcje, SQL injection (SQLite) |
+| 07 | [pandas](lekcje/09_pandas/README.md) | DataFrame, filtrowanie, braki danych, groupby, tabele przestawne, daty |
+| 08 | [HTTP i REST API](lekcje/15_api_http/README.md) | metody i statusy, curl, klucze API, ponowienia z backoffem, paginacja |
+| 09 | [Tool calling](lekcje/19_tool_calling/README.md) | jak model AI wywołuje narzędzia, format wiadomości API Claude'a, pętla agenta |
+| 10 | [Pętle i grafy](lekcje/20_petle_i_grafy/README.md) | generatory, zbieżność, BFS, sortowanie topologiczne, graf stanów agenta |
+| 11 | [Embeddingi](lekcje/17_embeddingi/README.md) | wektory znaczeń, cosinus, worek słów, TF-IDF, hashing trick, top-k |
+| 12 | [RAG](lekcje/18_rag/README.md) | chunking, indeks, wyszukiwanie, prompt z cytowaniami, recall@k |
+| 13 | [MCP](lekcje/21_mcp/README.md) | JSON-RPC, cykl życia sesji, własny serwer MCP, podłączenie do Claude Code |
+| 14 | [Docker](lekcje/13_docker/README.md) | obraz i kontener, Dockerfile, warstwy, wolumeny, Compose, własny linter |
+| 15 | [Narzędzia jakości](lekcje/14_narzedzia_jakosci/README.md) | uv, pytest, pokrycie i testy mutacyjne, ruff, typy, pre-commit, GitHub Actions |
+| 16 | [Ewaluacja AI](lekcje/24_ewaluacja_ai/README.md) | zestawy ewaluacyjne, oceniacze, model jako sędzia, regresje, przedziały ufności |
 
 Lekcje 09–13 budują jedna na drugiej: narzędzia → pętla agenta → graf stanów,
 embeddingi → RAG, narzędzia → MCP. Lekcje 15–16 domykają całość: jak sprawdzać,
@@ -99,7 +99,7 @@ i zmienna `ANTHROPIC_API_KEY`.
 
 ## Kurs w Dockerze
 
-Bez instalowania Pythona (potrzebny Docker, lekcja 14):
+Bez instalowania Pythona (potrzebny Docker, lekcja 13):
 
 ```powershell
 docker build -t kurs-programowania .

@@ -4,7 +4,7 @@
 #   docker run -it --rm -v "$(pwd):/kurs" kurs-programowania            (bash)
 FROM python:3.12-slim
 
-# git — do lekcji 04 (jeden z jej testów tworzy prawdziwe repozytorium).
+# git — do lekcji 12 (jeden z jej testów tworzy prawdziwe repozytorium).
 RUN apt-get update \
     && apt-get install -y --no-install-recommends git \
     && rm -rf /var/lib/apt/lists/*
