@@ -27,6 +27,14 @@ async function zrzut(strona, nazwa) {
 }
 
 const edytor = (strona) => strona.locator(".edytor-ramka .cm-content");
+// Jak człowiek: Ctrl+A i pisanie. fill() zaznacza tekst poza edytorem i bywa szybsze niż on sam,
+// a wtedy nowy kod ląduje przed starym zamiast go zastąpić.
+async function wpisz(strona, kod) {
+  await edytor(strona).click();
+  await strona.keyboard.press("ControlOrMeta+a");
+  await strona.keyboard.press("Delete");
+  if (kod) await strona.keyboard.insertText(kod);
+}
 const przycisk = (strona, nazwa) => strona.getByRole("button", { name: nazwa, exact: true });
 const otworz = async (strona, hash) => { await strona.goto(`${ADRES}?limit_ms=4000${hash}`); await strona.locator("main > *").first().waitFor(); };
 const bezPrzewijania = (strona) => strona.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth);
@@ -65,11 +73,11 @@ async function komputer(przegladarka) {
   await przycisk(strona, "Sprawdź").click();
   await strona.getByText("Tu czeka miejsce na Twój kod").waitFor();
   sprawdz(true, "nieruszone ćwiczenie prosi o kod");
-  await edytor(strona).fill("def pole_kola(r)\n    return r");
+  await wpisz(strona, "def pole_kola(r)\n    return r");
   await przycisk(strona, "Sprawdź").click();
   await strona.locator(".blad-karta").getByText(/dwukropka/).waitFor();
   sprawdz(await strona.locator(".cm-linia-bledu").count() === 1, "błąd składni: wyjaśnienie po polsku i zaznaczona linia");
-  await edytor(strona).fill("def pole_kola(r):\n    return math.pi * r");
+  await wpisz(strona, "def pole_kola(r):\n    return math.pi * r");
   await przycisk(strona, "Sprawdź").click();
   await strona.locator(".werdykt.nie").getByText(/Wyszło: .* Powinno być:/).waitFor();
   sprawdz(true, "zły wynik: widać, co wyszło, a co powinno");
@@ -79,7 +87,7 @@ async function komputer(przegladarka) {
   await strona.locator(".wyniki .wynik").getByText("3.14159").waitFor();
   sprawdz(true, "pole „wypróbuj” pokazuje wartość funkcji");
   for (const krok of pierwsza.cwiczenia.kroki) {
-    await edytor(strona).fill(krok.rozwiazanie);
+    await wpisz(strona, krok.rozwiazanie);
     await przycisk(strona, "Sprawdź").click();
     await strona.locator(".werdykt.ok").waitFor();
     if (krok === pierwsza.cwiczenia.kroki.at(-1)) break;
@@ -89,7 +97,7 @@ async function komputer(przegladarka) {
   await strona.getByText("Cała lekcja zaliczona!").waitFor();
   sprawdz(true, `lekcja 01 zaliczona ćwiczenie po ćwiczeniu (${pierwsza.cwiczenia.kroki.length})`);
   await zrzut(strona, "4-zaliczona");
-  await edytor(strona).fill("while True:\n    pass");
+  await wpisz(strona, "while True:\n    pass");
   await przycisk(strona, "Uruchom").click();
   await strona.getByText(/Przerwano po 4 s/).waitFor();
   await strona.locator(".stan-pythona.gotowy").waitFor();
@@ -107,7 +115,7 @@ async function komputer(przegladarka) {
   for (const [slug, numer] of [["pandas", 1], ["cli", 1], ["sql", 1]]) {
     const inna = lekcja(slug);
     await otworz(strona, `#/lekcja/${inna.kod}/cwiczenia/${numer}`);
-    await edytor(strona).fill(inna.cwiczenia.kroki[numer - 1].rozwiazanie);
+    await wpisz(strona, inna.cwiczenia.kroki[numer - 1].rozwiazanie);
     await przycisk(strona, "Sprawdź").click();
     await strona.locator(".werdykt.ok").waitFor();
     sprawdz(true, `ćwiczenie z lekcji ${slug} zaliczone`);
@@ -151,7 +159,7 @@ async function telefon(przegladarka) {
   await otworz(strona, `#/lekcja/${lekcja("klasy_i_wyjatki").kod}/cwiczenia/1`);
   sprawdz((await edytor(strona).innerText()).includes("def moje()"), "stary kod trafia do właściwego ćwiczenia");
   sprawdz(await strona.locator(".znaki").isVisible() && await bezPrzewijania(strona), "telefon: pasek znaków nad edytorem");
-  await edytor(strona).fill("");
+  await wpisz(strona, "");
   await edytor(strona).click();
   await strona.keyboard.type("def f(x):");
   await strona.keyboard.press("Enter");
@@ -169,7 +177,7 @@ async function telefon(przegladarka) {
   await kontekst.setOffline(true);
   await otworz(strona, "#/lekcja/02/cwiczenia/1");
   await strona.reload();
-  await edytor(strona).fill(lekcja("decyzje_i_petle").cwiczenia.kroki[0].rozwiazanie);
+  await wpisz(strona, lekcja("decyzje_i_petle").cwiczenia.kroki[0].rozwiazanie);
   await przycisk(strona, "Sprawdź").click();
   await strona.locator(".werdykt.ok").waitFor();
   sprawdz(true, "offline: aplikacja i Python działają bez sieci");
