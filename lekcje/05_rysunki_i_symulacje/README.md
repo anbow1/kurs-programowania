@@ -136,7 +136,7 @@ cyfrę więcej, trzeba 100 razy więcej prób.
 ### Na komputerze
 
 Poza przeglądarką dodaj na końcu `pokaz()` (`from rysuj import pokaz`): rysunek zapisze
-się w pliku `rysunek.svg` i sam się otworzy.
+się w pliku `rysunek.svg` i sam się otworzy. Rysujesz w innej lekcji? Skopiuj do jej katalogu plik `rysuj.py`.
 
 ## Ćwiczenia
 

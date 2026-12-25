@@ -15,7 +15,8 @@ import zbuduj  # noqa: E402
 
 from silnik.lekcje import wszystkie_lekcje  # noqa: E402
 
-WIDZETY = {"collatz", "monte-carlo", "temperatura", "cosinus", "terminal", "terminal git", "petla-agenta", "bfs", "harness", "planista"}
+WIDZETY = {"collatz", "monte-carlo", "temperatura", "cosinus", "terminal", "terminal git", "petla-agenta", "bfs", "harness", "planista",
+           "zgadywanie", "sortowanie", "zycie", "regresja", "spadek"}
 
 
 def bloki(tekst: str, jezyk: str) -> list[tuple[str, str]]:

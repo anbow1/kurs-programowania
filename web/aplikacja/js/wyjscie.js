@@ -1,5 +1,5 @@
 // Pokazywanie tego, co zwrócił Python: tekst, wartości, tabele, rysunki i błędy.
-import { el, odmien } from "./pomoc.js";
+import { el, mniejRuchu, odmien } from "./pomoc.js";
 
 export function pokazWyjscie(pole, elementy, { edytor = null, puste = "Program zadziałał, ale niczego nie pokazał. Dopisz print(...) albo samą nazwę zmiennej." } = {}) {
   pole.replaceChildren(...elementy.map((element) => pokazElement(element)));
@@ -15,10 +15,22 @@ function pokazElement(element) {
   if (element.typ === "tabela") return tabela(element);
   if (element.typ === "svg") {
     const ramka = el("div", { klasa: "rysunek" });
-    ramka.innerHTML = element.tresc; // tworzy je nasz moduł rysuj.py, który zabezpiecza teksty (escape)
+    ramka.innerHTML = element.tresc; // tworzy je nasz moduł rysuj.py, który zabezpiecza teksty (_tekst)
+    if (ramka.querySelector("animate")) ramka.append(odtwarzacz(ramka.querySelector("svg")));
     return ramka;
   }
   return bladKarta(element);
+}
+
+/** Film zapętla się sam, więc musi dać się zatrzymać. */
+function odtwarzacz(film) {
+  const przycisk = el("button", { klasa: "maly", naClick: () => ustaw(!film.animationsPaused()) }, "Zatrzymaj film");
+  function ustaw(stoi) {
+    if (stoi) film.pauseAnimations(); else film.unpauseAnimations();
+    przycisk.textContent = stoi ? "Odtwórz film" : "Zatrzymaj film";
+  }
+  if (mniejRuchu()) ustaw(true);
+  return przycisk;
 }
 
 function tabela({ kolumny, wiersze }) {

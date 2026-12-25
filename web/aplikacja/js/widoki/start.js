@@ -1,6 +1,6 @@
 // Strona główna: spirala z suwakiem i mapa kursu, w której każda część leży na wykresie funkcji.
 import { JEDEN_PLIK } from "../pliki.js";
-import { el, hasloLekcji, komunikat, krotkiTytul, odmien, pobierzPlik, svg } from "../pomoc.js";
+import { dodatkowa, el, hasloLekcji, komunikat, krotkiTytul, liczba, odmien, pobierzPlik, svg } from "../pomoc.js";
 import * as stan from "../stan.js";
 
 const FUNKCJE = {
@@ -16,7 +16,9 @@ const H = 300;
 
 export function ekranStartowy(kurs) {
   const lekcje = kurs.lekcje;
-  const nastepna = lekcje.find((lekcja) => !stan.zaliczona(lekcja));
+  const niezaliczone = lekcje.filter((lekcja) => !stan.zaliczona(lekcja));
+  // Lekcje dodatkowe proponujemy dopiero, gdy główna ścieżka jest skończona.
+  const nastepna = niezaliczone.find((lekcja) => !dodatkowa(kurs, lekcja)) ?? niezaliczone[0];
   const cwiczen = lekcje.reduce((suma, lekcja) => suma + lekcja.cwiczenia.kroki.length, 0);
   const zrobionych = lekcje.reduce((suma, lekcja) => suma + stan.ileZrobionych(lekcja), 0);
   const zaczete = zrobionych > 0 || stan.punkty(kurs) > 0;
@@ -81,18 +83,20 @@ function spirala() {
 
 function sekcjaCzesci(kurs, czesc, nastepna) {
   const lekcje = czesc.lekcje.map((kod) => kurs.lekcje.find((lekcja) => lekcja.kod === kod));
-  const minuty = czesc.lekcje.reduce((suma, kod) => suma + kurs.minuty[kod], 0);
+  const dodatkowe = lekcje.filter((lekcja) => dodatkowa(kurs, lekcja));
+  const godziny = (wybrane) => liczba(Math.round(wybrane.reduce((suma, lekcja) => suma + kurs.minuty[lekcja.kod], 0) / 30) / 2, 1).replace(",0", "");
   const gotowe = lekcje.filter(stan.zaliczona).length;
+  const czas = `ok. ${godziny(lekcje.filter((lekcja) => !dodatkowe.includes(lekcja)))} h${dodatkowe.length ? ` (i ${godziny(dodatkowe)} h dodatkowo)` : ""}`;
   return el("section", { klasa: "czesc", style: `--kolor:var(--c-${czesc.id})` },
     el("header", {},
       el("h2", {}, czesc.tytul),
       el("p", {}, czesc.opis),
-      el("span", { klasa: "dopisek", style: "color:var(--kolor)" }, gotowe === lekcje.length ? "zrobione!" : gotowe ? `${gotowe} z ${lekcje.length}` : `ok. ${Math.round(minuty / 60)} h`)),
-    el("div", { klasa: "mapa" }, mapa(czesc, lekcje, nastepna)),
-    el("ul", { klasa: "lekcje" }, lekcje.map((lekcja) => el("li", { klasa: stan.zaliczona(lekcja) ? "zaliczona" : "" },
+      el("span", { klasa: "dopisek", style: "color:var(--kolor)" }, lekcje.every((lekcja) => stan.zaliczona(lekcja) || dodatkowe.includes(lekcja)) ? "zrobione!" : gotowe ? `${gotowe} z ${lekcje.length}` : czas)),
+    el("div", { klasa: "mapa" }, mapa(kurs, czesc, lekcje, nastepna), dodatkowe.length ? el("p", { klasa: "legenda" }, "Przerywane kółko: lekcja dodatkowa, można ją pominąć.") : null),
+    el("ul", { klasa: "lekcje" }, lekcje.map((lekcja) => el("li", { klasa: `${stan.zaliczona(lekcja) ? "zaliczona" : ""} ${dodatkowe.includes(lekcja) ? "dodatkowa" : ""}` },
       el("a", { href: `#/lekcja/${lekcja.kod}/teoria` },
         el("span", { klasa: "nr" }, stan.zaliczona(lekcja) ? "✓" : lekcja.numer),
-        el("span", {}, krotkiTytul(lekcja), el("small", {}, postepLekcji(lekcja))),
+        el("span", {}, krotkiTytul(lekcja), el("small", {}, postepLekcji(lekcja), dodatkowe.includes(lekcja) ? ", dodatkowa" : "")),
         el("span", { "aria-hidden": "true" }, "→"))))));
 }
 
@@ -102,13 +106,14 @@ function postepLekcji(lekcja) {
   return zrobione ? `${zrobione} z ${wszystkie} ćwiczeń` : odmien(wszystkie, "ćwiczenie", "ćwiczenia", "ćwiczeń");
 }
 
-function mapa(czesc, lekcje, nastepna) {
+function mapa(kurs, czesc, lekcje, nastepna) {
   const { wzor, f } = FUNKCJE[czesc.funkcja];
   const punkt = (t) => [70 + t * (W - 140), 262 - f(t) * 212];
   const krzywa = (doT) => `M${Array.from({ length: 121 }, (_, i) => punkt((i / 120) * doT).map((v) => v.toFixed(1)).join(" ")).join("L")}`;
   const miejsca = lekcje.map((_, i) => (i + 0.5) / lekcje.length);
-  const zaliczonePodRzad = lekcje.findIndex((lekcja) => !stan.zaliczona(lekcja));
-  const ile = zaliczonePodRzad === -1 ? lekcje.length : zaliczonePodRzad;
+  // Pominięta lekcja dodatkowa nie przerywa drogi, ale droga kończy się zawsze na zaliczonej.
+  const przeszkoda = lekcje.findIndex((lekcja) => !stan.zaliczona(lekcja) && !dodatkowa(kurs, lekcja));
+  const ile = lekcje.slice(0, przeszkoda === -1 ? lekcje.length : przeszkoda).findLastIndex(stan.zaliczona) + 1;
   const doT = ile === lekcje.length ? 1 : ile ? miejsca[ile - 1] : 0;
 
   return svg("svg", { viewBox: `0 0 ${W} ${H}`, role: "group", "aria-label": `Lekcje: ${czesc.tytul}` },
@@ -120,10 +125,10 @@ function mapa(czesc, lekcje, nastepna) {
       const [x, y] = punkt(miejsca[i]);
       const zaliczona = stan.zaliczona(lekcja);
       const teraz = lekcja === nastepna;
-      const linie = zawin(hasloLekcji(lekcja), 17);
+      const linie = zawin(hasloLekcji(lekcja), lekcje.length > 6 ? 14 : 17);
       const nadPunktem = y > 150;
       const yNazwy = nadPunktem ? y - 38 - (linie.length - 1) * 19 : y + 50;
-      return svg("a", { href: `#/lekcja/${lekcja.kod}/teoria`, klasa: `${zaliczona ? "zaliczona" : ""} ${teraz ? "teraz" : ""}`, "aria-label": `Lekcja ${lekcja.numer}: ${hasloLekcji(lekcja)}${zaliczona ? ", zaliczona" : ""}` },
+      return svg("a", { href: `#/lekcja/${lekcja.kod}/teoria`, klasa: `${zaliczona ? "zaliczona" : ""} ${teraz ? "teraz" : ""} ${dodatkowa(kurs, lekcja) ? "dodatkowa" : ""}`, "aria-label": `Lekcja ${lekcja.numer}: ${hasloLekcji(lekcja)}${dodatkowa(kurs, lekcja) ? ", dodatkowa" : ""}${zaliczona ? ", zaliczona" : ""}` },
         svg("circle", { cx: x, cy: y, r: 25 }),
         svg("text", { klasa: "nr", x, y: y + 7 }, zaliczona ? "✓" : lekcja.numer),
         svg("text", { klasa: "nazwa", style: "paint-order:stroke;stroke:var(--karta);stroke-width:7px;stroke-linejoin:round" }, linie.map((linia, nr) => svg("tspan", { x, y: yNazwy + nr * 19 }, linia))));

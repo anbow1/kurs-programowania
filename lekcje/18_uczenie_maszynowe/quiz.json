@@ -1,0 +1,7 @@
+[
+  {"pytanie": "Co zmienia się w modelu podczas uczenia?", "odpowiedzi": ["Kod programu", "Parametry, np. a i b", "Dane uczące", "Wzór na błąd"], "poprawna": 1, "wyjasnienie": "Wzór modelu jest ustalony z góry. Uczenie dobiera liczby, które w nim stoją."},
+  {"pytanie": "Błąd z kroku na krok rośnie zamiast maleć. Co najpierw sprawdzić?", "odpowiedzi": ["Czy danych nie jest za mało", "Czy tempo uczenia nie jest za duże", "Czy komputer jest dość szybki", "Czy punkty są posortowane"], "poprawna": 1, "wyjasnienie": "Za długi krok przeskakuje dolinę i ląduje wyżej po drugiej stronie. (Drugi podejrzany: pomylony znak przy pochodnej)."},
+  {"pytanie": "Model ma błąd 0 na danych uczących i ogromny na nowych. Jak to się nazywa?", "odpowiedzi": ["Zbieżność", "Przeuczenie", "Gradient", "Propagacja wsteczna"], "poprawna": 1, "wyjasnienie": "Model wykuł przykłady razem z przypadkowymi zakłóceniami, zamiast znaleźć ogólną regułę."},
+  {"pytanie": "Po co odkłada się dane testowe?", "odpowiedzi": ["Żeby uczenie trwało krócej", "Żeby sprawdzić model na przykładach, których nie widział", "Żeby mieć zapas, gdy uczące się zgubią", "Żeby błąd wyszedł mniejszy"], "poprawna": 1, "wyjasnienie": "Wynik na znanych przykładach mówi tylko, jak dobra jest pamięć modelu."},
+  {"pytanie": "Neuron ma wagi [1, −1] i b = 0. Kiedy odpowie dokładnie 0,5?", "odpowiedzi": ["Gdy oba wejścia są równe", "Zawsze", "Gdy pierwsze wejście jest większe", "Nigdy"], "poprawna": 0, "wyjasnienie": "x₁ − x₂ = 0, a σ(0) = 1/2. Zbiór takich punktów to prosta, która rozdziela „tak” od „nie”."}
+]

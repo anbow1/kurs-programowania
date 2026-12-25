@@ -21,7 +21,7 @@ class Lekcja:
 
     @property
     def kod(self) -> str:
-        """Dwucyfrowy numer, np. "01" — klucz w pliku postępu."""
+        """Dwucyfrowy numer, np. "01"."""
         return f"{self.numer:02d}"
 
     @property
@@ -58,7 +58,7 @@ def wszystkie_lekcje(katalog: Path = KATALOG_LEKCJI) -> list[Lekcja]:
 
 
 def program() -> dict[str, Any]:
-    """Podział kursu na części i szacowany czas lekcji (lekcje/program.json)."""
+    """Podział kursu na części, lekcje dodatkowe i szacowany czas (lekcje/program.json)."""
     return json.loads((KATALOG_LEKCJI / "program.json").read_text(encoding="utf-8"))
 
 

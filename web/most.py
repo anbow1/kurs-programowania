@@ -208,7 +208,7 @@ def _otoczenie(kod_lekcji: str) -> Iterator[tuple[dict, _Bufor]]:
     poprzedni_katalog = os.getcwd()
     poprzednie = sys.argv, sys.stdin, sys.stdout, sys.stderr
     bufor = _Bufor()
-    # TextIOWrapper, a nie StringIO: kod z lekcji 21 woła sys.stdout.reconfigure().
+    # TextIOWrapper, a nie StringIO: kod z lekcji 24 woła sys.stdout.reconfigure().
     strumien = io.TextIOWrapper(bufor, encoding="utf-8", write_through=True, newline="\n")
     sys.argv = ["cwiczenia.py"]
     sys.stdin = io.TextIOWrapper(io.BytesIO(b""), encoding="utf-8")  # input() od razu kończy się błędem, a nie wiesza worker
@@ -224,10 +224,11 @@ def _otoczenie(kod_lekcji: str) -> Iterator[tuple[dict, _Bufor]]:
 
 def _katalog_roboczy(kod_lekcji: str) -> Path:
     """Kopia plików lekcji: program ucznia może czytać i zapisywać pliki, nie psując kursu."""
-    cel = Path(tempfile.gettempdir()) / f"kurs-robocze-{kod_lekcji or 'piaskownica'}"
+    lekcja = znajdz_lekcje(kod_lekcji) if kod_lekcji else None
+    cel = Path(tempfile.gettempdir()) / f"kurs-robocze-{lekcja.slug if lekcja else 'piaskownica'}"
     if not cel.exists():
-        if kod_lekcji:
-            shutil.copytree(znajdz_lekcje(kod_lekcji).katalog, cel, ignore=shutil.ignore_patterns("__pycache__", "*.py"))
+        if lekcja:
+            shutil.copytree(lekcja.katalog, cel, ignore=shutil.ignore_patterns("__pycache__", "*.py"))
         else:
             cel.mkdir()
     return cel

@@ -1,0 +1,101 @@
+# Ćwiczenia — uzupełnij miejsca z `raise NotImplementedError`.
+# Sprawdzanie: python kurs.py sprawdz 06   (albo: python kurs.py obserwuj 06)
+"""Lekcja 06 — algorytmy i szybkość."""
+
+
+# Ćwiczenie 1
+def czy_posortowana(liczby):
+    """True, gdy liczby idą niemalejąco. Pusta i jednoelementowa lista też jest posortowana.
+
+    >>> czy_posortowana([1, 3, 3, 8])
+    True
+    >>> czy_posortowana([1, 5, 2])
+    False
+    """
+    # Podpowiedź: porównuj sąsiadów: zip(liczby, liczby[1:])
+    raise NotImplementedError("Do zrobienia")
+
+
+# Ćwiczenie 2
+def szukaj(t, x):
+    """Wyszukiwanie binarne: indeks elementu x w posortowanym ciągu t albo None, gdy go nie ma.
+
+    Nie używaj `in` ani `.index`: testy liczą, ile razy zaglądasz do t.
+
+    >>> szukaj([2, 3, 5, 7, 11, 13], 11)
+    4
+    """
+    # Podpowiedź: trzymaj końce przedziału: lewy = 0, prawy = len(t) - 1
+    raise NotImplementedError("Do zrobienia")
+
+
+# Ćwiczenie 3
+def dwojkowo(n):
+    """Zapis liczby całkowitej n ≥ 0 w systemie dwójkowym, jako tekst. Bez funkcji bin().
+
+    >>> dwojkowo(11)
+    '1011'
+    """
+    # Podpowiedź: n % 2 to ostatnia cyfra, n // 2 to liczba bez niej
+    raise NotImplementedError("Do zrobienia")
+
+
+# Ćwiczenie 4
+def horner(wspolczynniki, x):
+    """Wartość wielomianu w punkcie x. Współczynniki od najwyższej potęgi: [2, 3, 5] to 2x² + 3x + 5.
+
+    Obejdź się bez potęgowania: 2x² + 3x + 5 = (2·x + 3)·x + 5.
+
+    >>> horner([2, 3, 5], 10)
+    235
+    """
+    # Podpowiedź: zacznij od wyniku 0; dla każdego współczynnika: wynik * x + a
+    raise NotImplementedError("Do zrobienia")
+
+
+# Ćwiczenie 5
+def sortuj_w_miejscu(t):
+    """Sortuje listę t przez wybieranie, zamieniając elementy miejscami. Niczego nie zwraca: zmienia się samo t.
+
+    Bez sorted(), sort() i bez budowania drugiej listy.
+
+    Spróbuj: t = [5, 2, 8, 2]; sortuj_w_miejscu(t); t
+    """
+    # Podpowiedź: dla każdego miejsca i znajdź indeks najmniejszego elementu od i do końca, a potem zamień
+    raise NotImplementedError("Do zrobienia")
+
+
+# Ćwiczenie 6
+def scal(a, b):
+    """Łączy dwie posortowane listy w jedną posortowaną. Bez sorted(): wystarczy porównywać początki.
+
+    >>> scal([1, 4, 9], [2, 3, 10])
+    [1, 2, 3, 4, 9, 10]
+    """
+    # Podpowiedź: dwa indeksy, i oraz j; dokładaj mniejszy z a[i], b[j]
+    raise NotImplementedError("Do zrobienia")
+
+
+# Ćwiczenie 7
+def sortuj_przez_scalanie(liczby):
+    """Nowa lista, posortowana metodą „podziel, posortuj połówki, scal”. Skorzystaj z funkcji scal.
+
+    >>> sortuj_przez_scalanie([5, 2, 8, 1, 9])
+    [1, 2, 5, 8, 9]
+    """
+    # Podpowiedź: przypadek bazowy: lista krótsza niż 2 elementy jest już posortowana
+    raise NotImplementedError("Do zrobienia")
+
+
+# Ćwiczenie 8
+def najmniej_monet(kwota, nominaly):
+    """Najmniejsza liczba monet, którymi da się wypłacić kwotę. None, gdy się nie da.
+
+    Każdego nominału masz dowolnie dużo. Uwaga: branie zawsze największej monety bywa błędem.
+    Dla nominałów 1, 3, 4 i kwoty 6 dałoby 4 + 1 + 1, a wystarczą dwie: 3 + 3.
+
+    >>> najmniej_monet(6, [1, 3, 4])
+    2
+    """
+    # Podpowiedź: licz po kolei ile[0], ile[1], …, ile[kwota]; ostatnia moneta to jeden z nominałów
+    raise NotImplementedError("Do zrobienia")

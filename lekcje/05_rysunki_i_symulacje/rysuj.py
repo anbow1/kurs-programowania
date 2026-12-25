@@ -3,7 +3,7 @@
 W aplikacji w przeglądarce rysunek pojawia się pod kodem sam. Na komputerze
 wywołaj pokaz(), a obrazek zapisze się w pliku rysunek.svg i otworzy.
 
-    from rysuj import Zolw, wykres, punkty, slupki, pokaz
+    from rysuj import Zolw, wykres, punkty, slupki, film, pokaz
 
     zolw = Zolw()
     for _ in range(4):
@@ -20,9 +20,11 @@ KOLORY = ("#2456d6", "#d62839", "#0a8f5b", "#e07a00", "#7a3ff2", "#0097a7")
 SZEROKOSC, WYSOKOSC, MARGINES = 640, 420, 44
 # Zabezpieczenie: fraktal o zbyt dużej głębokości zatkałby przeglądarkę.
 MAKS_ODCINKOW = 60_000
+MAKS_POL_FILMU = 200_000
 
 _zolwie: list["Zolw"] = []
 _serie: list[dict] = []
+_film: dict = {}
 
 
 class Zolw:
@@ -85,18 +87,31 @@ def slupki(etykiety: list, wartosci: list[float], kolor: str | None = None) -> N
     _serie[-1]["podpisy"] = [str(etykieta) for etykieta in etykiety]
 
 
+def film(plansze: list[list[list[int]]], sekundy: float = 0.2, kolor: str = KOLORY[0]) -> None:
+    """Film z kolejnych plansz. Plansza to lista wierszy; pole różne od 0 jest zamalowane."""
+    if not plansze or not plansze[0] or not plansze[0][0]:
+        raise ValueError("film potrzebuje co najmniej jednej niepustej planszy")
+    wiersze, kolumny = len(plansze[0]), len(plansze[0][0])
+    if any(len(plansza) != wiersze or any(len(wiersz) != kolumny for wiersz in plansza) for plansza in plansze):
+        raise ValueError("wszystkie plansze filmu muszą mieć ten sam rozmiar")
+    if len(plansze) * wiersze * kolumny > MAKS_POL_FILMU:
+        raise ValueError(f"film jest za długi (limit: {MAKS_POL_FILMU} pól we wszystkich klatkach) — weź mniej klatek albo mniejszą planszę")
+    _film.update(plansze=plansze, sekundy=sekundy, kolor=kolor)
+
+
 def wyczysc() -> None:
     _zolwie.clear()
     _serie.clear()
+    _film.clear()
 
 
 def cos_narysowano() -> bool:
-    return bool(_serie) or any(zolw.odcinki for zolw in _zolwie)
+    return bool(_film) or bool(_serie) or any(zolw.odcinki for zolw in _zolwie)
 
 
 def svg() -> str:
     """Aktualny rysunek jako tekst SVG."""
-    tresc = _svg_wykresu() if _serie else _svg_zolwi()
+    tresc = _svg_filmu(**_film) if _film else _svg_wykresu() if _serie else _svg_zolwi()
     return (
         f'<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 {SZEROKOSC} {WYSOKOSC}" '
         f'font-family="sans-serif" font-size="13" role="img" aria-label="rysunek">{tresc}</svg>'
@@ -123,6 +138,28 @@ def _dodaj_serie(rodzaj: str, xs: list, ys: list, kolor: str | None, etykieta: s
         raise ValueError("wśród liczb jest nieskończoność albo NaN — tego nie da się narysować")
     _serie.append({"rodzaj": rodzaj, "xs": xs, "ys": ys, "etykieta": etykieta, "rozmiar": rozmiar,
                    "kolor": kolor or KOLORY[len(_serie) % len(KOLORY)]})
+
+
+def _svg_filmu(plansze: list[list[list[int]]], sekundy: float, kolor: str) -> str:
+    wiersze, kolumny = len(plansze[0]), len(plansze[0][0])
+    bok = min((SZEROKOSC - 20) / kolumny, (WYSOKOSC - 20) / wiersze)
+    x0, y0 = (SZEROKOSC - bok * kolumny) / 2, (WYSOKOSC - bok * wiersze) / 2
+    tlo = (
+        f'<rect x="{x0:.1f}" y="{y0:.1f}" width="{bok * kolumny:.1f}" height="{bok * wiersze:.1f}" fill="#eef1f8" stroke="#c9d1e4"/>'
+    )
+    czas = f'dur="{len(plansze) * sekundy:.2f}s" repeatCount="indefinite" calcMode="discrete"'
+    pola = []
+    for w in range(wiersze):
+        for k in range(kolumny):
+            zycie = [1 if plansza[w][k] else 0 for plansza in plansze]
+            if not any(zycie):
+                continue
+            zmiany = "" if len(set(zycie)) == 1 else f'<animate attributeName="opacity" values="{";".join(map(str, zycie))}" {czas}/>'
+            pola.append(
+                f'<rect x="{x0 + k * bok + bok * 0.06:.1f}" y="{y0 + w * bok + bok * 0.06:.1f}" width="{bok * 0.88:.1f}" '
+                f'height="{bok * 0.88:.1f}" rx="{bok * 0.15:.1f}" opacity="{zycie[0]}">{zmiany}</rect>'
+            )
+    return f'{tlo}<g fill="{_tekst(kolor)}">{"".join(pola)}</g>'
 
 
 def _svg_zolwi() -> str:

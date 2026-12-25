@@ -13,23 +13,42 @@ const POZIOMY = [[0, "Punkt"], [150, "Odcinek"], [400, "Prosta"], [900, "Płaszc
 export const PUNKTY_ZA_PYTANIE = 5;
 export const punktyZaCwiczenie = (krok) => 10 * krok.trudnosc;
 
-const pusty = () => ({ wersja: 2, lekcje: {}, piaskownica: null });
+// Wersja 3: w lekcji o klasach zostały dwa dawne ćwiczenia, pod nowymi numerami, a reszta jest nowa.
+const KLASY_V2 = { 5: 1, 7: 3 };
+
+const pusty = () => ({ wersja: 3, lekcje: {}, piaskownica: null });
 let stan = wczytaj();
 
 function wczytaj() {
   try {
     const nowy = JSON.parse(localStorage.getItem(KLUCZ));
-    if (nowy?.lekcje) return { ...pusty(), ...nowy };
+    if (nowy?.lekcje) return doNajnowszej(nowy);
     const stary = JSON.parse(localStorage.getItem(KLUCZ_V1));
-    if (stary?.lekcje) return przeksztalcV1(stary);
+    if (stary?.lekcje) return doNajnowszej(stary);
   } catch (blad) {
     console.warn("Nie udało się wczytać postępu:", blad);
   }
   return pusty();
 }
 
+function doNajnowszej(zapis) {
+  if (zapis.wersja === 3) return { ...pusty(), ...zapis };
+  return przeksztalcV2(zapis.wersja === 2 ? { ...pusty(), ...zapis } : przeksztalcV1(zapis));
+}
+
+function przeksztalcV2(zapis) {
+  const klasy = zapis.lekcje.klasy_i_wyjatki;
+  if (klasy) {
+    const stareZrobione = klasy.calaV1 ? Object.keys(KLASY_V2).map(Number) : klasy.zrobione;
+    delete klasy.calaV1;
+    klasy.zrobione = stareZrobione.filter((numer) => numer in KLASY_V2).map((numer) => KLASY_V2[numer]);
+    klasy.kod = Object.fromEntries(Object.entries(klasy.kod).filter(([numer]) => numer in KLASY_V2).map(([numer, kod]) => [KLASY_V2[numer], kod]));
+  }
+  return { ...zapis, wersja: 3 };
+}
+
 /** Stary zapis: cały plik ćwiczeń w jednym polu i zaliczenie całej lekcji. */
-export function przeksztalcV1(stary) {
+function przeksztalcV1(stary) {
   const wynik = pusty();
   for (const [numer, slug] of Object.entries(NUMERY_V1)) {
     const lekcja = { kod: {}, zrobione: [], pytania: [], quiz: null };
@@ -118,6 +137,6 @@ export const eksport = () => JSON.stringify(stan, null, 2);
 export function importuj(tekst) {
   const nowy = JSON.parse(tekst);
   if (!nowy || typeof nowy.lekcje !== "object") throw new Error("to nie jest plik postępu kursu");
-  stan = nowy.wersja === 2 ? { ...pusty(), ...nowy } : przeksztalcV1(nowy);
+  stan = doNajnowszej(nowy);
   zapisz();
 }

@@ -11,7 +11,7 @@ from silnik.generator import oczekiwane_cwiczenia, wygeneruj_cwiczenia
 from silnik.lekcje import Lekcja, program, sekcja_readme, wszystkie_lekcje, znajdz_lekcje
 from silnik.sprawdzanie import BLAD, DO_ZROBIENIA, OK, POMINIETY, sprawdz_lekcje
 
-LICZBA_LEKCJI = 24
+LICZBA_LEKCJI = 27
 
 
 class TestStrukturyKursu(unittest.TestCase):
@@ -38,6 +38,12 @@ class TestStrukturyKursu(unittest.TestCase):
         kody = [kod for czesc in program()["czesci"] for kod in czesc["lekcje"]]
         self.assertEqual(kody, [lekcja.kod for lekcja in wszystkie_lekcje()])
         self.assertEqual(sorted(program()["minuty"]), kody)
+        self.assertLess(set(program()["dodatkowe"]), set(kody))
+
+    def test_lekcje_dodatkowe_mowia_o_tym_na_poczatku(self) -> None:
+        for lekcja in wszystkie_lekcje():
+            oznaczona = "> **Lekcja dodatkowa.**" in lekcja.readme.read_text(encoding="utf-8").split("## Teoria")[0]
+            self.assertEqual(oznaczona, lekcja.kod in program()["dodatkowe"], lekcja.katalog.name)
 
     def test_cwiczenia_sa_aktualne_wzgledem_rozwiazan(self) -> None:
         for lekcja in wszystkie_lekcje():
@@ -67,7 +73,7 @@ class TestWyszukiwaniaLekcji(unittest.TestCase):
         self.assertEqual(znajdz_lekcje("3").numer, 3)
         self.assertEqual(znajdz_lekcje("03").numer, 3)
         self.assertEqual(znajdz_lekcje("sql").slug, "sql")
-        self.assertEqual(znajdz_lekcje(" MCP ").numer, 21)
+        self.assertEqual(znajdz_lekcje(" MCP ").slug, "mcp")
 
     def test_nieznana_lekcja_podaje_dostepne(self) -> None:
         with self.assertRaises(LookupError) as kontekst:
@@ -183,14 +189,23 @@ class TestQuizuIPostepu(unittest.TestCase):
         with tempfile.TemporaryDirectory() as tymczasowy:
             plik = Path(tymczasowy) / ".postep.json"
             self.assertEqual(postep.wczytaj(plik), {"lekcje": {}, "quizy": {}})
-            postep.zapisz_lekcje("01", 3, 3, plik)
-            postep.zapisz_lekcje("02", 1, 5, plik)
-            postep.zapisz_quiz("01", 4, 4, plik)
-            postep.zapisz_quiz("01", 2, 4, plik)
+            postep.zapisz_lekcje("json", 3, 3, plik)
+            postep.zapisz_lekcje("sql", 1, 5, plik)
+            postep.zapisz_quiz("json", 4, 4, plik)
+            postep.zapisz_quiz("json", 2, 4, plik)
             dane = postep.wczytaj(plik)
-        self.assertTrue(dane["lekcje"]["01"]["zaliczona"])
-        self.assertFalse(dane["lekcje"]["02"]["zaliczona"])
-        self.assertEqual(dane["quizy"]["01"], {"najlepszy": 4, "pytania": 4})
+        self.assertTrue(dane["lekcje"]["json"]["zaliczona"])
+        self.assertFalse(dane["lekcje"]["sql"]["zaliczona"])
+        self.assertEqual(dane["quizy"]["json"], {"najlepszy": 4, "pytania": 4})
+
+    def test_stary_postep_pod_numerami_trafia_do_wlasciwych_lekcji(self) -> None:
+        stan = {"ok": 9, "wszystkie": 9, "zaliczona": True}
+        with tempfile.TemporaryDirectory() as tymczasowy:
+            plik = Path(tymczasowy) / ".postep.json"
+            plik.write_text(json.dumps({"lekcje": {"06": stan, "07": stan, "24": stan}, "quizy": {"12": {"najlepszy": 3, "pytania": 4}}}), encoding="utf-8")
+            dane = postep.wczytaj(plik)
+        self.assertEqual(sorted(dane["lekcje"]), ["ewaluacja_ai", "json"])  # lekcja 06 ma nowe ćwiczenia
+        self.assertEqual(list(dane["quizy"]), ["git"])
 
     def test_uszkodzony_plik_postepu(self) -> None:
         with tempfile.TemporaryDirectory() as tymczasowy:

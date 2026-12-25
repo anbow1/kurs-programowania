@@ -1,5 +1,5 @@
 // Quiz po lekcji: jedno pytanie na ekran, wyjaśnienie od razu po odpowiedzi.
-import { el, hasloLekcji, konfetti, mdLinia, odmien, potasuj } from "../pomoc.js";
+import { dodatkowa, el, hasloLekcji, konfetti, mdLinia, odmien, potasuj } from "../pomoc.js";
 import * as stan from "../stan.js";
 
 export function zakladkaQuizu(kurs, lekcja) {
@@ -38,7 +38,7 @@ export function zakladkaQuizu(kurs, lekcja) {
     stan.zapiszQuiz(lekcja, dobre);
     window.dispatchEvent(new Event("punkty"));
     if (dobre === pytania.length) konfetti();
-    const nastepna = kurs.lekcje[kurs.lekcje.indexOf(lekcja) + 1];
+    const nastepna = kurs.lekcje.slice(kurs.lekcje.indexOf(lekcja) + 1).find((inna) => !dodatkowa(kurs, inna));
     const brakuje = lekcja.cwiczenia.kroki.length - stan.ileZrobionych(lekcja);
     wezel.replaceChildren(el("div", { klasa: "pytanie wynik-quizu" }, pasek(),
       el("p", { klasa: "liczba" }, `${dobre}/${pytania.length}`),

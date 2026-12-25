@@ -114,6 +114,8 @@ main { max-width: 1240px; margin: 0 auto; padding: 0 max(16px, env(safe-area-ins
 .mapa a:hover circle, .mapa a:focus-visible circle { r: 29; }
 .mapa .zaliczona circle { fill: var(--kolor); }
 .mapa .teraz circle { stroke-width: 7; }
+.mapa .dodatkowa circle { stroke-dasharray: 7 6; } .lekcje .dodatkowa .nr { border-style: dashed; }
+.mapa .legenda { margin: 0 14px 8px; color: var(--cichy); font-size: .88rem; }
 .mapa text { font: 700 19px var(--czcionka); fill: var(--tekst); text-anchor: middle; }
 .mapa .zaliczona text.nr { fill: var(--karta); }
 .mapa text.nazwa { font-weight: 600; font-size: 15.5px; }
@@ -169,6 +171,7 @@ main { max-width: 1240px; margin: 0 auto; padding: 0 max(16px, env(safe-area-ins
 .wyjscie .wynik::before { content: "="; color: var(--cichy); font: 500 .9rem/1.5 var(--czcionka-kod); }
 .wyjscie .rysunek { background: #fff; color: #17204a; border-radius: 12px; border: 1px solid var(--linia); }
 .wyjscie .rysunek svg { display: block; width: 100%; max-height: 420px; }
+.wyjscie .rysunek button { margin: 0 0 10px 10px; }
 .wyjscie .info { color: var(--cichy); font-size: .92rem; margin: 0; }
 .blad-karta { background: var(--blad-tlo); border-radius: 12px; padding: 10px 14px; }
 .blad-karta b { color: var(--blad); } .blad-karta p { margin: 4px 0 0; }

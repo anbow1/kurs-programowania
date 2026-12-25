@@ -52,6 +52,8 @@ export function hasloLekcji(lekcja) {
   return krotkiTytul(lekcja).replace(/(: | \().*$/, "");
 }
 
+export const dodatkowa = (kurs, lekcja) => kurs.dodatkowe.includes(lekcja.kod);
+
 /** Polska liczba mnoga: odmien(5, "test", "testy", "testów") → "5 testów". */
 export function odmien(n, jeden, kilka, wiele) {
   const reszta = n % 100;

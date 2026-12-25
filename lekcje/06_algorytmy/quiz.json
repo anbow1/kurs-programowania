@@ -1,0 +1,7 @@
+[
+  {"pytanie": "W posortowanej liście jest milion liczb. Ile razy najwyżej zajrzy do niej wyszukiwanie binarne?", "odpowiedzi": ["około 20", "około 1000", "około 500 000", "milion"], "poprawna": 0, "wyjasnienie": "2²⁰ to trochę ponad milion, więc po 20 połowieniach nie zostaje żaden kandydat."},
+  {"pytanie": "Kiedy wyszukiwanie binarne może dać złą odpowiedź?", "odpowiedzi": ["Gdy lista ma nieparzystą długość", "Gdy lista nie jest posortowana", "Gdy szukany element jest pierwszy", "Gdy liczby są ujemne"], "poprawna": 1, "wyjasnienie": "Metoda wyrzuca połowę listy na podstawie jednego porównania. Bez posortowania ta połowa mogła zawierać szukany element."},
+  {"pytanie": "Program O(n²) dla 1000 elementów działa 1 sekundę. Ile mniej więcej zajmie mu 10 000 elementów?", "odpowiedzi": ["2 sekundy", "10 sekund", "100 sekund", "10 000 sekund"], "poprawna": 2, "wyjasnienie": "Danych jest 10 razy więcej, a 10² = 100."},
+  {"pytanie": "Ile to jest 1101 w systemie dwójkowym?", "odpowiedzi": ["11", "13", "14", "1101"], "poprawna": 1, "wyjasnienie": "8 + 4 + 0 + 1 = 13."},
+  {"pytanie": "Dlaczego rekurencyjny Fibonacci ze słownikiem jest dużo szybszy?", "odpowiedzi": ["Słownik sortuje liczby", "Każdą wartość liczy tylko raz, a potem ją odczytuje", "Python przyspiesza funkcje ze słownikami", "Pomija przypadek bazowy"], "poprawna": 1, "wyjasnienie": "Bez zapamiętywania te same wartości liczone są od nowa tysiące razy. Ze słownikiem dla n wystarcza około 2n wywołań."}
+]

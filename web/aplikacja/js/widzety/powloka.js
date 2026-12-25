@@ -1,5 +1,5 @@
 // Symulator powłoki i gita: czysta logika bez DOM (testy: web/test_powloka.mjs).
-// Obejmuje tylko to, czego potrzebują lekcje 10 i 12, ale zachowuje się przy tym jak prawdziwe programy.
+// Obejmuje tylko to, czego potrzebują lekcje 12 i 14, ale zachowuje się przy tym jak prawdziwe programy.
 
 class BladPolecenia extends Error {}
 const zglos = (tekst) => { throw new BladPolecenia(tekst); };

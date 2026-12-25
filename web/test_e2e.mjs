@@ -51,6 +51,7 @@ async function nowaStrona(przegladarka, opcje) {
 async function komputer(przegladarka) {
   const { strona, bledy } = await nowaStrona(przegladarka, { viewport: { width: 1280, height: 860 } });
   await otworz(strona, "");
+  sprawdz(await strona.locator(".mapa .dodatkowa").count() === kurs.dodatkowe.length, "lekcje dodatkowe są oznaczone na mapie");
   sprawdz(await strona.locator(".mapa a").count() === kurs.lekcje.length, `mapa ma ${kurs.lekcje.length} lekcji`);
   await zrzut(strona, "1-start");
 
@@ -134,6 +135,30 @@ async function komputer(przegladarka) {
   sprawdz(true, "piaskownica rysuje płatek śniegu");
   await zrzut(strona, "5-piaskownica");
 
+  // Projekt: film z symulacji ucznia rusza się i daje się zatrzymać.
+  const gra = lekcja("gra_w_zycie");
+  const symulacja = gra.cwiczenia.kroki[6];
+  await strona.evaluate(([slug, kod]) => {
+    const zapis = JSON.parse(localStorage.getItem("kurs-programowania-v2"));
+    zapis.lekcje[slug] = { kod, zrobione: [], pytania: [], quiz: null };
+    localStorage.setItem("kurs-programowania-v2", JSON.stringify(zapis));
+  }, [gra.slug, Object.fromEntries(gra.cwiczenia.kroki.map((krok) => [krok.numer, krok.rozwiazanie]))]);
+  await strona.goto("about:blank"); // zapis czytany jest tylko przy starcie aplikacji
+  await otworz(strona, `#/lekcja/${gra.kod}/cwiczenia/${symulacja.numer}`);
+  await przycisk(strona, "Uruchom").click();
+  const pole = strona.locator(".rysunek svg rect:has(animate)").first();
+  await pole.waitFor({ state: "attached" });
+  const widoczne = () => strona.locator(".rysunek svg g").first().evaluate((g) => [...g.children].map((r) => getComputedStyle(r).opacity).join(""));
+  const przedtem = await widoczne();
+  await strona.waitForFunction((stare) => [...document.querySelector(".rysunek svg g").children].map((r) => getComputedStyle(r).opacity).join("") !== stare, przedtem);
+  await przycisk(strona, "Zatrzymaj film").click();
+  const stoi = await widoczne();
+  await strona.waitForTimeout(500);
+  sprawdz(await widoczne() === stoi && await przycisk(strona, "Odtwórz film").isVisible(), "film z gry w życie rusza się i daje się zatrzymać");
+  await zrzut(strona, "7-film");
+
+  await widzety(strona);
+
   // Każda teoria otwiera się bez błędów.
   for (const { kod } of kurs.lekcje) {
     await strona.evaluate((hash) => { location.hash = hash; }, `#/lekcja/${kod}/teoria`);
@@ -145,13 +170,72 @@ async function komputer(przegladarka) {
   sprawdz(bledy.length === 0, `komputer: brak błędów JavaScript ${bledy.join("; ")}`);
 }
 
+async function widzety(strona) {
+  const widzet = (nazwa) => strona.getByRole("region", { name: nazwa, exact: true });
+  await otworz(strona, `#/lekcja/${lekcja("algorytmy").kod}/teoria`);
+  const zgadywanka = widzet("Więcej czy mniej?");
+  let strzaly = 0;
+  while (!(await zgadywanka.locator(".duze").innerText()).startsWith("Trafione")) {
+    await zgadywanka.getByRole("button", { name: "Strzel w środek" }).click();
+    strzaly += 1;
+    if (strzaly > 10) throw new Error("połowienie nie trafiło w 10 strzałach");
+  }
+  sprawdz(true, `zgadywanka: połowienie trafia (strzałów: ${strzaly})`);
+  await zrzut(strona, "8-zgadywanka");
+  const wyscig = widzet("Wyścig sortowań");
+  await wyscig.getByRole("button", { name: "Start" }).click();
+  await wyscig.getByText(/razy więcej/).waitFor();
+  sprawdz((await wyscig.innerText()).includes("276 porównań ✓"), "wyścig sortowań: 24 liczby to 276 porównań przez wybieranie");
+  await wyscig.scrollIntoViewIfNeeded();
+  await zrzut(strona, "9-sortowanie");
+
+  await otworz(strona, `#/lekcja/${lekcja("gra_w_zycie").kod}/teoria`);
+  const zycie = widzet("Gra w życie");
+  for (let i = 0; i < 4; i += 1) await zycie.getByRole("button", { name: "Jeden krok" }).click();
+  sprawdz((await zycie.locator(".duze").innerText()) === "Pokolenie 4, żywych pól: 5", "gra w życie: szybowiec po 4 krokach ma nadal 5 pól");
+  await zycie.scrollIntoViewIfNeeded();
+  await zrzut(strona, "10-zycie");
+
+  await otworz(strona, `#/lekcja/${lekcja("uczenie_maszynowe").kod}/teoria`);
+  const prosta = widzet("Dopasuj prostą");
+  await prosta.getByRole("button", { name: "1000 kroków" }).click();
+  await prosta.getByText("(kroków: 1000)").waitFor();
+  sprawdz(/y = (2,00|2,01) · x \+ (0,9\d|1,00),\s+średni błąd = 0,667/.test(await prosta.locator(".duze").innerText()), "uczenie prostej dochodzi do y = 2x + 1");
+  await prosta.scrollIntoViewIfNeeded();
+  await zrzut(strona, "11-prosta");
+  const kulka = widzet("Kulka szuka dna");
+  await kulka.getByRole("button", { name: "30 kroków" }).click();
+  await kulka.getByText(/tylko lokalne minimum/).waitFor();
+  await kulka.getByRole("button", { name: "Start z lewej" }).click();
+  await kulka.getByRole("button", { name: "30 kroków" }).click();
+  await kulka.getByText(/najniższy punkt całego wykresu/).waitFor();
+  sprawdz(true, "kulka: dno zależy od miejsca startu");
+  await kulka.scrollIntoViewIfNeeded();
+  await zrzut(strona, "12-kulka");
+}
+
+/** Zapis sprzed przebudowy lekcji o klasach: zostają tylko dwa dawne ćwiczenia, pod nowymi numerami. */
+async function zapisV2(przegladarka) {
+  const { strona, bledy } = await nowaStrona(przegladarka, { viewport: { width: 1280, height: 860 } });
+  await strona.addInitScript(() => {
+    if (!localStorage.getItem("kurs-programowania-v2")) localStorage.setItem("kurs-programowania-v2", JSON.stringify({ wersja: 2, piaskownica: "x = 7", lekcje: {
+      klasy_i_wyjatki: { kod: { 2: "# dawne cw2", 7: "# moje konto" }, zrobione: [1, 2, 3, 4, 5, 6, 7], pytania: [0], quiz: 4 }, json: { kod: {}, zrobione: [1, 2], pytania: [], quiz: null } } }));
+  });
+  await otworz(strona, `#/lekcja/${lekcja("klasy_i_wyjatki").kod}/cwiczenia/3`);
+  sprawdz((await edytor(strona).innerText()).includes("# moje konto"), "postęp v2: kod konta przeszedł pod nowy numer");
+  sprawdz((await strona.locator(".numerki .zrobione").count()) === 2, "postęp v2: zaliczone są tylko ćwiczenia, które zostały");
+  await otworz(strona, `#/lekcja/${lekcja("json").kod}/cwiczenia`);
+  sprawdz((await strona.locator(".numerki .zrobione").count()) === 2, "postęp v2: inne lekcje bez zmian mimo nowych numerów");
+  sprawdz(bledy.length === 0, `postęp v2: brak błędów JavaScript ${bledy.join("; ")}`);
+}
+
 async function telefon(przegladarka) {
   const { kontekst, strona, bledy } = await nowaStrona(przegladarka, devices["Pixel 7"]);
   // Zapis z pierwszej wersji aplikacji (16 lekcji pod numerami, cały plik w jednym polu).
   await strona.addInitScript(() => {
     if (!localStorage.getItem("kurs-programowania-v2")) localStorage.setItem("kurs-programowania-v1", JSON.stringify({
       lekcje: { "05": { ok: 1, wszystkie: 1, zaliczona: true } }, quizy: { "05": { najlepszy: 3, pytania: 4 } },
-      kod: { "01": "import x\n\n\n# Ćwiczenie 1\ndef moje(): return 1\n\n\n# Ćwiczenie 2\npass\n" } }));
+      kod: { "01": "import x\n\n\n# Ćwiczenie 1\npass\n\n\n# Ćwiczenie 5\ndef moje(): return 1\n" } }));
   });
   await otworz(strona, "");
   sprawdz(await strona.locator(".lekcje li:visible").count() === kurs.lekcje.length && await bezPrzewijania(strona), "telefon: lista lekcji bez przewijania w poziomie");
@@ -188,7 +272,7 @@ const serwer = spawn("python3", ["-m", "http.server", String(PORT), "--bind", "1
 await new Promise((rozwiaz) => setTimeout(rozwiaz, 800));
 const przegladarka = await chromium.launch({ executablePath: process.env.CHROME_PATH || "/usr/bin/google-chrome" });
 try {
-  await Promise.all([komputer(przegladarka), telefon(przegladarka)]);
+  await Promise.all([komputer(przegladarka), telefon(przegladarka), zapisV2(przegladarka)]);
   console.log("\nAplikacja działa.");
 } finally {
   await przegladarka.close();

@@ -76,15 +76,16 @@ def komenda_lista(_opcje: argparse.Namespace) -> int:
     for lekcja in wszystkie_lekcje():
         if lekcja.kod in czesci:
             print(f"  {czesci[lekcja.kod]['tytul'].upper()}")
-        stan = dane["lekcje"].get(lekcja.kod)
+        stan = dane["lekcje"].get(lekcja.slug)
         if stan is None:
             znak, liczby = "·", ""
         else:
             znak = "✔" if stan["zaliczona"] else "◐"
             liczby = f"  {stan['ok']}/{stan['wszystkie']} testów"
-        wynik_quizu = dane["quizy"].get(lekcja.kod)
+        wynik_quizu = dane["quizy"].get(lekcja.slug)
         tekst_quizu = f"  quiz {wynik_quizu['najlepszy']}/{wynik_quizu['pytania']}" if wynik_quizu else ""
-        print(f"  {znak} {lekcja.tytul}{liczby}{tekst_quizu}")
+        dodatkowa = " (dodatkowa)" if lekcja.kod in program()["dodatkowe"] else ""
+        print(f"  {znak} {lekcja.tytul}{dodatkowa}{liczby}{tekst_quizu}")
     zaliczone = sum(1 for stan in dane["lekcje"].values() if stan["zaliczona"])
     print(f"\nZaliczone: {zaliczone}/{len(wszystkie_lekcje())}")
     return 0
@@ -112,7 +113,7 @@ def komenda_sprawdz(opcje: argparse.Namespace) -> int:
         wynik = sprawdz_lekcje(lekcja, modul)
         wydrukuj_wynik(wynik, zwiezle=opcje.wszystkie)
         if modul == "cwiczenia":
-            postep.zapisz_lekcje(lekcja.kod, wynik.ile(OK), len(wynik.testy))
+            postep.zapisz_lekcje(lekcja.slug, wynik.ile(OK), len(wynik.testy))
         wszystkie_zaliczone = wszystkie_zaliczone and wynik.zaliczona
     return 0 if wszystkie_zaliczone else 1
 
@@ -129,7 +130,7 @@ def komenda_obserwuj(opcje: argparse.Namespace) -> int:
                 _wyczysc_ekran()
                 wynik = sprawdz_lekcje(lekcja)
                 wydrukuj_wynik(wynik)
-                postep.zapisz_lekcje(lekcja.kod, wynik.ile(OK), len(wynik.testy))
+                postep.zapisz_lekcje(lekcja.slug, wynik.ile(OK), len(wynik.testy))
                 if wynik.zaliczona:
                     print("Lekcja zaliczona! Następna: python kurs.py dalej")
                 print(f"\n[{time.strftime('%H:%M:%S')}] czekam na zmiany w {lekcja.cwiczenia.name}… (Ctrl+C)")
@@ -156,7 +157,7 @@ def komenda_quiz(opcje: argparse.Namespace) -> int:
         print("\nQuiz przerwany.")
         return 1
     print(f"\nWynik: {dobre}/{len(pytania)}")
-    postep.zapisz_quiz(lekcja.kod, dobre, len(pytania))
+    postep.zapisz_quiz(lekcja.slug, dobre, len(pytania))
     return 0
 
 
@@ -172,8 +173,10 @@ def komenda_rozwiazanie(opcje: argparse.Namespace) -> int:
 
 def komenda_dalej(_opcje: argparse.Namespace) -> int:
     dane = postep.wczytaj()
-    for lekcja in wszystkie_lekcje():
-        stan = dane["lekcje"].get(lekcja.kod)
+    dodatkowe = program()["dodatkowe"]
+    # Lekcje dodatkowe proponujemy dopiero, gdy główna ścieżka jest skończona.
+    for lekcja in sorted(wszystkie_lekcje(), key=lambda lekcja: lekcja.kod in dodatkowe):
+        stan = dane["lekcje"].get(lekcja.slug)
         if not stan or not stan["zaliczona"]:
             _pokaz_start_lekcji(lekcja)
             return 0

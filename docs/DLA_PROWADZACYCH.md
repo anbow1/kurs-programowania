@@ -28,21 +28,25 @@ to atrapa. Jeśli chcecie pokazać prawdziwe narzędzia:
 
 ## Plan
 
-Jedna lekcja to zwykle 60–120 minut, całość ok. 36 godzin. Liczcie z zapasem: tempo w grupie bywa
+Jedna lekcja to zwykle 60–120 minut, całość ok. 37 godzin (z lekcjami dodatkowymi 42). Liczcie z zapasem: tempo w grupie bywa
 bardzo różne.
 
 | Część | Lekcje | Czas | Po tej części uczeń… |
 |---|---|---|---|
-| Python od zera | 01–06 | ok. 8,5 h | pisze własne programy i rysuje fraktale |
-| Dane | 07–09 | ok. 4,5 h | zadaje pytania tabelom i bazom |
-| Warsztat | 10–14 | ok. 7,5 h | rozumie terminal, git i testy |
-| Jak działa AI | 15–21 | ok. 11 h | wie, co dzieje się między pytaniem a odpowiedzią modelu |
-| Programowanie z agentami | 22–24 | ok. 5 h | potrafi zlecić pracę agentowi i ją odebrać |
+| Python od zera | 01–08 | ok. 12 h | rysuje fraktale, zna podstawowe algorytmy i ma za sobą pierwszy większy program |
+| Dane | 09–11 | ok. 4,5 h | zadaje pytania tabelom i bazom |
+| Warsztat | 12, 14 (dodatkowe: 13, 15, 16) | ok. 3 h (dodatkowe 4,5 h) | rozumie terminal, git i testy |
+| Jak działa AI | 17–24 | ok. 12,5 h | wie, skąd model bierze swoje parametry i co dzieje się między pytaniem a odpowiedzią modelu |
+| Programowanie z agentami | 25–27 | ok. 5 h | potrafi zlecić pracę agentowi i ją odebrać |
 
-**Krótsza ścieżka** (ok. 21 godzin, do agentów bez warsztatu): 01–06, 07, 12, 15, 16, 19, 20, 22, 23.
+**Krótsza ścieżka** (ok. 23 godziny, do agentów bez warsztatu): 01–05, 07, 09, 14, 17, 18, 19, 22, 23, 25, 26.
+Przy okazji lekcji 07 wyjaśnijcie schemat Hornera z lekcji 06, bo przydaje się w ćwiczeniu 6.
 
-Lekcje 11, 13 i 14 opisują narzędzia instalowane na komputerze. Ćwiczenia działają w przeglądarce, ale sensu
-nabierają dopiero przy własnym projekcie. Można je odłożyć.
+Lekcje 13, 15 i 16 są oznaczone jako **dodatkowe**: opisują narzędzia instalowane na komputerze, które sensu nabierają
+dopiero przy własnym projekcie. Mapa kursu proponuje je na samym końcu.
+
+**Dwa miejsca, w których warto zwolnić:** lekcja 07 (klasy to nowy sposób myślenia, nie tylko nowa składnia) i lekcja 18
+(dwie pochodne naraz). Lekcja 08 to projekt: dobrze wypada w parach, z pokazem filmów na koniec.
 
 ## Przebieg zajęć, który się sprawdza
 
@@ -57,6 +61,6 @@ a potem napisanie go z pamięci.
 
 ## Projekt końcowy
 
-Opis jest w lekcji 23. Proponowane kryteria: jasna specyfikacja (25%), działający program z testami (35%),
+Opis jest w lekcji 26. Proponowane kryteria: jasna specyfikacja (25%), działający program z testami (35%),
 historia małych commitów (15%), wyjaśnienie własnego kodu na żywo (25%). Ostatni punkt sprawdza
 zrozumienie niezależnie od tego, ile pomagała AI.

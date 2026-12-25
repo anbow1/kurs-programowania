@@ -2,7 +2,7 @@
 
 Od pierwszego `2 + 3 * 4` do własnego agenta AI. Kurs jest dla uczniów liceum, którzy dobrze
 radzą sobie z matematyką, ale nigdy nie programowali: pętla to Σ, funkcja to funkcja, a podobieństwo
-tekstów to kąt między wektorami. 24 lekcje, 163 ćwiczenia sprawdzane testami, teoria z przykładami
+tekstów to kąt między wektorami. 27 lekcji, 185 ćwiczeń sprawdzanych testami, teoria z przykładami
 do uruchomienia, symulatory i quizy.
 
 ## W przeglądarce (zalecane)
@@ -26,7 +26,7 @@ Jest też APK na Androida (to samo wydanie).
 
 ### Python od zera
 
-Kalkulator, pętle, funkcje, rysunki i symulacje. Bez żadnych wymagań na start.
+Kalkulator, pętle, funkcje, rysunki, algorytmy i pierwszy większy projekt. Bez żadnych wymagań na start.
 
 | # | Lekcja | Czego się nauczysz |
 |---|---|---|
@@ -35,7 +35,9 @@ Kalkulator, pętle, funkcje, rysunki i symulacje. Bez żadnych wymagań na start
 | 03 | [Funkcje](lekcje/03_funkcje/README.md) | funkcje, rekurencja, funkcja jako argument, pochodna i całka numerycznie |
 | 04 | [Listy, napisy i słowniki](lekcje/04_listy_i_slowniki/README.md) | listy, napisy, słowniki, wektory i macierze |
 | 05 | [Rysunki i symulacje](lekcje/05_rysunki_i_symulacje/README.md) | żółw, fraktale, wykresy, metoda Monte Carlo |
-| 06 | [Klasy, wyjątki i powtórka](lekcje/06_klasy_i_wyjatki/README.md) | klasy, wyjątki, adnotacje typów, czytanie cudzego kodu |
+| 06 | [Algorytmy i szybkość](lekcje/06_algorytmy/README.md) | wyszukiwanie binarne, dwa sortowania, notacja O, system dwójkowy, programowanie dynamiczne |
+| 07 | [Klasy i wyjątki](lekcje/07_klasy_i_wyjatki/README.md) | wyjątki, własne typy: wektor, ułamek, wielomian; czytanie cudzego kodu |
+| 08 | [Gra w życie (projekt)](lekcje/08_gra_w_zycie/README.md) | cały program z ośmiu małych funkcji, symulacja, film |
 
 ### Dane
 
@@ -43,35 +45,37 @@ Jak zapisywać informacje i zadawać im pytania.
 
 | # | Lekcja | Czego się nauczysz |
 |---|---|---|
-| 07 | [JSON](lekcje/07_json/README.md) | składnia, mapowanie typów, walidacja, zagnieżdżone dane |
-| 08 | [SQL (na przykładzie SQLite)](lekcje/08_sql/README.md) | tabele, JOIN, GROUP BY, transakcje, SQL injection |
-| 09 | [pandas](lekcje/09_pandas/README.md) | DataFrame, filtrowanie, braki danych, grupowanie |
+| 09 | [JSON](lekcje/09_json/README.md) | składnia, mapowanie typów, walidacja, zagnieżdżone dane |
+| 10 | [SQL (na przykładzie SQLite)](lekcje/10_sql/README.md) | tabele, JOIN, GROUP BY, transakcje, SQL injection |
+| 11 | [pandas](lekcje/11_pandas/README.md) | DataFrame, filtrowanie, braki danych, grupowanie |
 
 ### Warsztat
 
 Terminal, git i testy: narzędzia, bez których nie da się pracować w zespole ani z agentem AI.
+Lekcje dodatkowe można pominąć bez szkody dla dalszych.
 
 | # | Lekcja | Czego się nauczysz |
 |---|---|---|
-| 10 | [Terminal i narzędzia wiersza poleceń (CLI)](lekcje/10_cli/README.md) | terminal (z symulatorem), potoki, argparse, wyrażenia regularne |
-| 11 | [Środowiska wirtualne (venv) i pip](lekcje/11_venv_i_pip/README.md) | środowiska wirtualne, requirements.txt, wersje |
-| 12 | [Git](lekcje/12_git/README.md) | commit, gałęzie, konflikty (z symulatorem i grafem) |
-| 13 | [Docker](lekcje/13_docker/README.md) | obraz i kontener, Dockerfile, warstwy, Compose |
-| 14 | [Narzędzia jakości: testy, lint, typy, uv i CI](lekcje/14_narzedzia_jakosci/README.md) | testy, testy mutacyjne, lint, typy, CI |
+| 12 | [Terminal i narzędzia wiersza poleceń (CLI)](lekcje/12_cli/README.md) | terminal (z symulatorem), potoki, argparse, wyrażenia regularne |
+| 13 | [Środowiska wirtualne (venv) i pip](lekcje/13_venv_i_pip/README.md) (dodatkowa) | środowiska wirtualne, requirements.txt, wersje |
+| 14 | [Git](lekcje/14_git/README.md) | commit, gałęzie, konflikty (z symulatorem i grafem) |
+| 15 | [Docker](lekcje/15_docker/README.md) (dodatkowa) | obraz i kontener, Dockerfile, warstwy, Compose |
+| 16 | [Narzędzia jakości: testy, lint, typy, uv i CI](lekcje/16_narzedzia_jakosci/README.md) (dodatkowa) | testy, testy mutacyjne, lint, typy, CI |
 
 ### Jak działa AI
 
-Od przewidywania następnego słowa do modelu, który używa narzędzi.
+Od prostej dopasowanej do punktów do modelu, który używa narzędzi.
 
 | # | Lekcja | Czego się nauczysz |
 |---|---|---|
-| 15 | [HTTP i REST API](lekcje/15_api_http/README.md) | metody i statusy, klucze, ponowienia, paginacja |
-| 16 | [Jak działa model językowy](lekcje/16_model_jezykowy/README.md) | bigramy, tokeny, softmax i temperatura, zmyślenia, zasady korzystania |
-| 17 | [Embeddingi (wektory znaczeń)](lekcje/17_embeddingi/README.md) | tekst jako wektor, cosinus, TF-IDF |
-| 18 | [RAG (Retrieval-Augmented Generation)](lekcje/18_rag/README.md) | szukanie w dokumentach, prompt z cytowaniami, recall@k |
-| 19 | [Tool calling (wywoływanie narzędzi przez model AI)](lekcje/19_tool_calling/README.md) | jak model prosi o narzędzie, pętla agenta |
-| 20 | [Pętle, generatory i programowanie grafowe](lekcje/20_petle_i_grafy/README.md) | generatory, BFS, sortowanie topologiczne, graf stanów |
-| 21 | [MCP (Model Context Protocol)](lekcje/21_mcp/README.md) | JSON-RPC, własny serwer narzędzi |
+| 17 | [HTTP i REST API](lekcje/17_api_http/README.md) | metody i statusy, klucze, ponowienia, paginacja |
+| 18 | [Jak uczy się maszyna](lekcje/18_uczenie_maszynowe/README.md) | błąd, spadek gradientu, przeuczenie, neuron i sieć |
+| 19 | [Jak działa model językowy](lekcje/19_model_jezykowy/README.md) | bigramy, tokeny, softmax i temperatura, zmyślenia, zasady korzystania |
+| 20 | [Embeddingi (wektory znaczeń)](lekcje/20_embeddingi/README.md) | tekst jako wektor, cosinus, TF-IDF |
+| 21 | [RAG (Retrieval-Augmented Generation)](lekcje/21_rag/README.md) | szukanie w dokumentach, prompt z cytowaniami, recall@k |
+| 22 | [Tool calling (wywoływanie narzędzi przez model AI)](lekcje/22_tool_calling/README.md) | jak model prosi o narzędzie, pętla agenta |
+| 23 | [Pętle, generatory i programowanie grafowe](lekcje/23_petle_i_grafy/README.md) | generatory, BFS, sortowanie topologiczne, graf stanów |
+| 24 | [MCP (Model Context Protocol)](lekcje/24_mcp/README.md) | JSON-RPC, własny serwer narzędzi |
 
 ### Programowanie z agentami
 
@@ -79,9 +83,9 @@ Harness, agentic workflow i uczciwe mierzenie, czy to działa.
 
 | # | Lekcja | Czego się nauczysz |
 |---|---|---|
-| 22 | [Harness: co zamienia model w programistę](lekcje/22_harness/README.md) | pętla agenta, uprawnienia, okno kontekstu, prompt injection; budujesz własny |
-| 23 | [Agentic workflow: jak budować z agentami](lekcje/23_agentic_workflow/README.md) | specyfikacja, testy, recenzja, praca równoległa, ścieżka krytyczna |
-| 24 | [Ewaluacja aplikacji AI (evals)](lekcje/24_ewaluacja_ai/README.md) | zestawy testowe, sędzia, regresje, przedział ufności |
+| 25 | [Harness: co zamienia model w programistę](lekcje/25_harness/README.md) | pętla agenta, uprawnienia, okno kontekstu, prompt injection; budujesz własny |
+| 26 | [Agentic workflow: jak budować z agentami](lekcje/26_agentic_workflow/README.md) | specyfikacja, testy, recenzja, praca równoległa, ścieżka krytyczna |
+| 27 | [Ewaluacja aplikacji AI (evals)](lekcje/27_ewaluacja_ai/README.md) | zestawy testowe, sędzia, regresje, przedział ufności |
 
 Klucz API **nie jest potrzebny**: model w ćwiczeniach udaje atrapa, która zwraca odpowiedzi w takim
 samym kształcie jak prawdziwe API. Przykłady z prawdziwym Claude'em (`przyklad_claude.py`,
@@ -118,7 +122,7 @@ python -m pip install -r requirements.txt
 python kurs.py
 ```
 
-Co tu się dzieje, wyjaśnia lekcja 11. Jeśli PowerShell nie pozwala uruchomić
+Co tu się dzieje, wyjaśnia lekcja 13. Jeśli PowerShell nie pozwala uruchomić
 `Activate.ps1`: `Set-ExecutionPolicy -Scope CurrentUser RemoteSigned`.
 
 ### Praca z lekcją
@@ -147,7 +151,7 @@ próbie — porównanie z inną wersją to świetna nauka.
 
 ## Kurs w Dockerze
 
-Bez instalowania Pythona (potrzebny Docker, lekcja 13):
+Bez instalowania Pythona (potrzebny Docker, lekcja 15):
 
 ```powershell
 docker build -t kurs-programowania .
@@ -167,7 +171,7 @@ kontenerowi zapisywać pliki z Twoimi uprawnieniami.
 ```
 kurs.py                 # punkt startowy: menu i komendy
 silnik/                 # wyszukiwanie lekcji, uruchamianie testów, postęp, quizy, generator ćwiczeń
-lekcje/program.json     # podział na części i czas lekcji
+lekcje/program.json     # podział na części, lekcje dodatkowe i czas
 lekcje/NN_nazwa/
     README.md           # teoria, ćwiczenia, podpowiedzi
     cwiczenia.py        # tu piszesz
